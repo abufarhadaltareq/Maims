@@ -13,7 +13,6 @@
             ? 'min(78svh, 49rem)'
             : 'min(88svh, 56rem)',
       }"
-      :class="{ 'hero-gallery-has-panel': siteStore.heroShowCopy || siteStore.heroShowProgress || (siteStore.heroShowNavigation && heroSlides.length > 1) }"
       aria-label="Featured collections"
     >
       <div class="hero-gallery-stage relative isolate overflow-hidden">
@@ -34,7 +33,7 @@
               class="hero-gallery-media absolute inset-0 h-full w-full object-contain"
               :class="{ 'hero-gallery-media-active': index === currentSlide }"
               :autoplay="index === currentSlide"
-              controls muted loop playsinline preload="metadata"
+              muted loop playsinline preload="metadata"
               :aria-label="slide.title || `Hero video ${index + 1}`"
             ></video>
             <img
@@ -49,72 +48,6 @@
         </div>
       </div>
 
-      <aside
-        v-if="siteStore.heroShowCopy || siteStore.heroShowProgress || (siteStore.heroShowNavigation && heroSlides.length > 1)"
-        class="hero-gallery-panel"
-      >
-        <div
-          v-if="siteStore.heroShowCopy"
-          class="hero-gallery-copy"
-          :class="{
-            'hero-gallery-copy-shadow': siteStore.heroTextShadow,
-            'hero-gallery-copy-card': siteStore.heroGlassCards,
-          }"
-        >
-          <p v-if="siteStore.heroEyebrow" class="mb-4 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/85 sm:text-xs sm:tracking-[0.28em]">
-            <span class="h-px w-8 bg-[var(--hero-accent)]"></span>
-            {{ siteStore.storeName }} <span class="text-[var(--hero-accent)]">/</span> {{ siteStore.heroEyebrow }}
-          </p>
-          <p v-if="currentHeroSlide.badge_text" class="mb-4 inline-flex rounded-full border border-white/40 bg-black/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 sm:text-xs">
-            {{ currentHeroSlide.badge_text }}
-          </p>
-          <h1 class="max-w-3xl font-brand text-2xl font-medium leading-[1.08] tracking-[-0.03em] text-white sm:text-3xl lg:text-4xl">
-            {{ currentHeroSlide.title || config.heroBannerTitle }}
-          </h1>
-          <p v-if="currentHeroSlide.subtitle || config.heroBannerSubtitle" class="mt-3 max-w-xl text-xs leading-relaxed text-white/80 sm:mt-4 sm:text-sm lg:text-base">
-            {{ currentHeroSlide.subtitle || config.heroBannerSubtitle }}
-          </p>
-          <a
-            v-if="currentHeroSlide.button_text"
-            :href="currentHeroSlide.button_link || '#latest-products'"
-            class="group mt-5 inline-flex min-h-10 items-center gap-4 rounded-full bg-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.1em] text-black transition-colors hover:bg-[var(--hero-accent)] sm:text-xs"
-          >
-            {{ currentHeroSlide.button_text }}
-            <span class="text-lg leading-none" aria-hidden="true">→</span>
-          </a>
-        </div>
-
-        <div v-if="siteStore.heroShowProgress || (siteStore.heroShowNavigation && heroSlides.length > 1)" class="hero-gallery-footer">
-          <div v-if="siteStore.heroShowProgress" class="flex min-w-0 items-center gap-4">
-            <span class="shrink-0 text-xs tabular-nums text-white/65">{{ String(currentSlide + 1).padStart(2, '0') }} <span aria-hidden="true">/</span> {{ String(heroSlides.length).padStart(2, '0') }}</span>
-            <div class="hero-gallery-progress h-px min-w-0 flex-1 bg-white/30" aria-hidden="true">
-              <span :style="{ width: `${((currentSlide + 1) / heroSlides.length) * 100}%` }"></span>
-            </div>
-          </div>
-
-          <div v-if="siteStore.heroShowNavigation && heroSlides.length > 1" class="hero-gallery-navigation">
-            <button
-              v-for="(item, index) in heroSlides"
-              :key="item.id || index"
-              @click="goToSlide(index)"
-              class="hero-gallery-dot"
-              :class="index === currentSlide ? 'hero-gallery-dot-active' : ''"
-              :aria-label="`Show slide ${index + 1}: ${item.title || 'Featured collection'}`"
-              :aria-current="index === currentSlide ? 'true' : undefined"
-            ></button>
-            <button
-              @click="previousSlide"
-              class="hero-gallery-arrow"
-              aria-label="Previous hero slide"
-            >←</button>
-            <button
-              @click="nextSlide"
-              class="hero-gallery-arrow"
-              aria-label="Next hero slide"
-            >→</button>
-          </div>
-        </div>
-      </aside>
     </section>
 
     <nav
@@ -386,7 +319,6 @@ const clearFilters = () => {
 const isHomePage = computed(() => route.path === '/')
 
 const currentSlide = ref(0)
-const currentHeroSlide = computed(() => heroSlides.value[currentSlide.value] || {})
 let sliderInterval = null
 
 // Scroll-reveal directive: elements start hidden and lift in
@@ -519,14 +451,6 @@ const scrollMainCategories = (direction) => {
   })
 }
 
-const goToSlide = (index) => {
-  currentSlide.value = (index + heroSlides.value.length) % heroSlides.value.length
-  startImageRotation() // reset timer on manual click
-}
-
-const nextSlide = () => goToSlide(currentSlide.value + 1)
-const previousSlide = () => goToSlide(currentSlide.value - 1)
-
 const fetchLatestProducts = async () => {
   isLoading.value = true
   try {
@@ -632,84 +556,6 @@ onBeforeUnmount(() => {
 
 .hero-gallery-media-active {
   opacity: 1;
-}
-
-.hero-gallery-panel {
-  display: flex;
-  min-width: 0;
-  min-height: inherit;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1.5rem;
-  padding: clamp(1rem, 2.25vw, 2.25rem);
-  background: #111827;
-}
-
-.hero-gallery-copy {
-  padding: 0;
-}
-
-.hero-gallery-copy-card {
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 1rem;
-  background: rgb(12 12 12 / 25%);
-  box-shadow: 0 18px 60px rgb(0 0 0 / 12%);
-  padding: clamp(1rem, 2.5vw, 2rem);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-.hero-gallery-copy-shadow h1 {
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.32);
-}
-
-.hero-gallery-footer {
-  display: grid;
-  gap: 1.25rem;
-}
-
-.hero-gallery-navigation {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.hero-gallery-dot {
-  width: 0.55rem;
-  height: 0.55rem;
-  flex: 0 0 auto;
-  border: 0;
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 40%);
-  transition: width 180ms ease, background-color 180ms ease;
-}
-
-.hero-gallery-dot:hover {
-  background: rgb(255 255 255 / 80%);
-}
-
-.hero-gallery-dot-active {
-  width: 1.4rem;
-  background: var(--hero-accent, #fff);
-}
-
-.hero-gallery-arrow {
-  display: flex;
-  width: 2.65rem;
-  height: 2.65rem;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgb(255 255 255 / 50%);
-  border-radius: 9999px;
-  color: #fff;
-  font-size: 1.25rem;
-  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
-}
-
-.hero-gallery-arrow:hover {
-  border-color: var(--hero-accent, #fff);
-  background: var(--hero-accent, #fff);
-  color: #111;
 }
 
 .main-category-slider {
@@ -932,17 +778,6 @@ onBeforeUnmount(() => {
   50% { translate: 0 -6px; }
 }
 
-.hero-gallery-progress {
-  overflow: hidden;
-}
-
-.hero-gallery-progress span {
-  display: block;
-  height: 100%;
-  background: #fff;
-  transition: width 200ms ease;
-}
-
 @media (max-width: 639px) {
   .hero-gallery {
     min-height: 0;
@@ -950,20 +785,6 @@ onBeforeUnmount(() => {
 
   .hero-gallery-stage {
     min-height: max(27rem, 68svh);
-  }
-
-  .hero-gallery-panel {
-    min-height: 0;
-    gap: 1rem;
-    padding: 1rem 1rem 1.15rem;
-  }
-
-  .hero-gallery-footer {
-    gap: 1rem;
-  }
-
-  .hero-gallery-copy {
-    max-width: 38rem;
   }
 
   .main-category-card {
@@ -1002,7 +823,6 @@ onBeforeUnmount(() => {
 @media (prefers-reduced-motion: reduce) {
   .hero-gallery-media,
   .hero-gallery-fill,
-  .hero-gallery-progress span,
   .main-category-card,
   .main-category-image,
   .home-gallery-card,
