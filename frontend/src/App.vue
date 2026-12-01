@@ -45,9 +45,9 @@
             v-if="site.logoUrl"
             :src="site.logoUrl"
             :alt="site.storeName + ' logo'"
-            class="brand-mark-image block h-14 w-[min(13rem,max(3.5rem,calc(100vw-16rem)))] object-contain sm:h-[68px] sm:w-[min(24rem,calc(100vw-22rem))] md:h-[84px] md:w-[min(30rem,calc(100vw-22rem))]"
+            class="brand-mark-image block h-14 w-[min(13rem,max(3.5rem,calc(100vw-16rem)))] max-[379px]:w-10 object-contain sm:h-[68px] sm:w-[min(24rem,calc(100vw-22rem))] md:h-[84px] md:w-[min(30rem,calc(100vw-22rem))]"
           />
-          <svg v-else class="brand-mark-image block h-14 w-[min(13rem,max(3.5rem,calc(100vw-16rem)))] sm:h-[68px] sm:w-[68px] md:h-[84px] md:w-[84px]" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <svg v-else class="brand-mark-image block h-14 w-[min(13rem,max(3.5rem,calc(100vw-16rem)))] max-[379px]:w-10 sm:h-[68px] sm:w-[68px] md:h-[84px] md:w-[84px]" viewBox="0 0 40 40" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="maimsLogoGradMobile" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stop-color="#111111" />
@@ -59,7 +59,7 @@
           </svg>
         </router-link>
         <div class="flex shrink-0 items-center justify-end gap-0.5 sm:gap-1">
-          <router-link to="/wishlist" class="header-icon-button relative hidden h-9 w-9 items-center justify-center rounded-full border border-transparent text-[#342c24] transition-colors hover:border-[#e6ddd0] hover:bg-[#fbf8f2] hover:text-[#765a2c] min-[380px]:flex sm:h-10 sm:w-10" aria-label="Wishlist">
+          <router-link to="/wishlist" class="header-icon-button relative flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-[#342c24] transition-colors hover:border-[#e6ddd0] hover:bg-[#fbf8f2] hover:text-[#765a2c] sm:h-10 sm:w-10" aria-label="Wishlist">
             <svg class="icon-motion h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.3 4.3 0 0 1 12 6.9a4.3 4.3 0 0 1 8.8 1.9Z"></path>
             </svg>
@@ -167,7 +167,6 @@
         <nav class="flex-1 py-3">
         <router-link to="/all-products" class="block rounded-md border-b border-black/10 px-3 py-3 text-sm font-medium transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">All Products</router-link>
         <router-link to="/new-arrivals" class="block rounded-md border-b border-black/10 px-3 py-3 text-sm font-medium transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">New Arrivals</router-link>
-        <router-link to="/wishlist" class="block rounded-md border-b border-black/10 px-3 py-3 text-sm font-medium transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10 min-[380px]:hidden" @click="closeCategoryMenu">Wishlist</router-link>
           <CategoryMenuItem
             v-for="category in navCats"
             :key="category.slug"
