@@ -120,31 +120,34 @@
     <nav
       v-if="isHomePage && mainCategories.length"
       aria-label="Main categories"
-      class="mx-auto mt-4 max-w-[1500px] px-4 py-6 sm:mt-6 sm:px-7 sm:py-8"
+      class="main-category-slider mx-auto mt-4 max-w-[1500px] px-4 py-6 sm:mt-6 sm:px-7 sm:py-8"
     >
-      <div class="relative mx-auto" :class="mainCategories.length >= 5 ? 'sm:max-w-[700px]' : ''">
-        <div
-          class="no-scrollbar flex snap-x snap-mandatory gap-x-5 overflow-x-auto scroll-smooth px-0 sm:gap-x-9"
-          :class="mainCategories.length >= 5 ? 'sm:flex-nowrap sm:justify-start' : 'sm:flex-wrap sm:justify-center sm:overflow-visible'"
-        >
+      <div class="main-category-slider-inner">
+        <div ref="mainCategoriesTrack" class="main-category-track no-scrollbar">
           <router-link
-            v-for="category in mainCategories"
+            v-for="(category, index) in mainCategories"
             :key="'main-category-' + category.id"
             :to="`/category/${category.slug}`"
-            class="group flex w-24 flex-none snap-start flex-col items-center gap-2.5 text-center sm:w-28 sm:gap-3"
+            class="main-category-card group"
+            :style="{ '--card-index': index }"
           >
-            <span class="category-orb">
+            <span class="main-category-image-wrap">
               <img
                 v-if="category.image_url || category.children?.find((child) => child.image_url)?.image_url"
                 :src="category.image_url || category.children.find((child) => child.image_url).image_url"
                 :alt="category.name"
-                class="category-orb-image"
+                class="main-category-image"
                 loading="lazy"
+                decoding="async"
               />
-              <span v-else class="category-orb-fallback">{{ category.name.slice(0, 1) }}</span>
+              <span v-else class="main-category-fallback">{{ category.name }}</span>
             </span>
-            <span class="text-xs font-semibold uppercase tracking-wide text-black sm:text-sm">{{ category.name }}</span>
+            <span class="main-category-name">{{ category.name }}</span>
           </router-link>
+        </div>
+        <div v-if="mainCategories.length > 4" class="main-category-controls">
+          <button type="button" @click="scrollMainCategories(-1)" aria-label="Previous categories">←</button>
+          <button type="button" @click="scrollMainCategories(1)" aria-label="Next categories">→</button>
         </div>
       </div>
     </nav>
@@ -207,6 +210,36 @@
         />
       </div>
       <p v-else class="py-8 text-sm text-gray-500">No new arrivals yet.</p>
+    </section>
+
+    <section v-if="isHomePage" class="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 sm:py-10">
+      <h2 class="mb-4 border-b border-black pb-3 text-xl font-semibold tracking-tight sm:mb-6 sm:text-2xl">Shop by Category</h2>
+      <div v-if="showcaseLoading" class="category-showcase-grid" aria-label="Loading categories">
+        <div v-for="i in 2" :key="`category-placeholder-${i}`" class="aspect-[4/5] animate-pulse bg-gray-100"></div>
+      </div>
+      <div v-else-if="showcase.length" class="category-showcase-grid">
+        <router-link
+          v-for="entry in showcase"
+          :key="'category-' + entry.category.id"
+          :to="`/category/${entry.category.slug}`"
+          class="category-showcase-card group flex min-w-0 flex-col"
+        >
+          <div class="category-showcase-image relative aspect-[4/5] w-full overflow-hidden bg-gray-100">
+            <img
+              :src="entry.category.image_url || entry.products[0]?.get_thumbnail || entry.products[0]?.get_image || 'https://placehold.co/600x750?text=Category'"
+              :alt="entry.category.name"
+              class="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="category-showcase-shade absolute inset-0" aria-hidden="true"></span>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-3">
+            <h3 class="truncate text-sm font-medium text-black">{{ entry.category.name }}</h3>
+            <span aria-hidden="true" class="text-base transition-transform group-hover:translate-x-1">→</span>
+          </div>
+        </router-link>
+      </div>
     </section>
 
     <!-- Category and collection browsing -->
@@ -315,9 +348,12 @@ const isLoading = ref(true)
 const categorySlug = ref(route.params.category_slug || '')
 const categoryTitle = ref('New Arrivals')
 const heroSlides = ref([])
+const showcase = ref([])
+const showcaseLoading = ref(true)
 const galleryImages = ref([])
 const galleryLoading = ref(true)
 const mainCategories = ref([])
+const mainCategoriesTrack = ref(null)
 const newArrivalsTrack = ref(null)
 const newestProducts = computed(() => [...products.value].sort(
   (a, b) => new Date(b.date_added || 0) - new Date(a.date_added || 0)
@@ -421,6 +457,23 @@ const fetchGalleryImages = async () => {
   }
 }
 
+const fetchShowcase = async () => {
+  if (!isHomePage.value) {
+    showcaseLoading.value = false
+    return
+  }
+  showcaseLoading.value = true
+  try {
+    const res = await axios.get('/api/v1/category-showcase/')
+    showcase.value = Array.isArray(res.data) ? res.data : []
+  } catch (e) {
+    console.error('Error loading category showcase:', e)
+    showcase.value = []
+  } finally {
+    showcaseLoading.value = false
+  }
+}
+
 const fetchMainCategories = async () => {
   if (!isHomePage.value) return
   try {
@@ -459,6 +512,13 @@ const scrollNewArrivals = (direction) => {
   })
 }
 
+const scrollMainCategories = (direction) => {
+  mainCategoriesTrack.value?.scrollBy({
+    left: direction * mainCategoriesTrack.value.clientWidth * 0.8,
+    behavior: 'smooth',
+  })
+}
+
 const goToSlide = (index) => {
   currentSlide.value = (index + heroSlides.value.length) % heroSlides.value.length
   startImageRotation() // reset timer on manual click
@@ -490,6 +550,7 @@ const fetchLatestProducts = async () => {
 }
 
 onMounted(async () => {
+  fetchShowcase()
   fetchGalleryImages()
   await fetchHeroSlides()
   siteStore.fetchHero()
@@ -515,6 +576,7 @@ const clearFiltersSilent = () => {
 
 watch(() => route.path, (p) => {
   if (p === '/') {
+    fetchShowcase()
     fetchGalleryImages()
     fetchMainCategories()
   }
@@ -650,52 +712,154 @@ onBeforeUnmount(() => {
   color: #111;
 }
 
-.category-orb {
-  position: relative;
+.main-category-slider {
+  perspective: 1300px;
+}
+
+.main-category-slider-inner {
   display: flex;
-  width: 5rem;
-  height: 5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.main-category-track {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  gap: clamp(0.9rem, 2vw, 1.6rem);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.75rem 0.2rem 1rem;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.25rem;
+  perspective: 1100px;
+}
+
+.main-category-controls {
+  display: flex;
   flex: 0 0 auto;
+  gap: 0.5rem;
+}
+
+.main-category-controls button {
+  display: flex;
+  width: 2.5rem;
+  height: 2.5rem;
   align-items: center;
   justify-content: center;
-  overflow: visible;
-  border: 1px solid rgb(0 0 0 / 14%);
+  border: 1px solid rgb(0 0 0 / 20%);
   border-radius: 50%;
-  background: #f3f3f3;
-  box-shadow: inset -10px -8px 18px rgb(0 0 0 / 12%), 0 8px 14px rgb(0 0 0 / 9%);
+  transition: color 180ms ease, background-color 180ms ease;
+}
+
+.main-category-controls button:hover {
+  background: #111;
+  color: #fff;
+}
+
+.main-category-card {
+  display: flex;
+  flex: 0 0 clamp(10.5rem, 19vw, 15rem);
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.65rem;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  scroll-snap-align: start;
+  transform: perspective(900px) rotateY(-5deg);
   transform-style: preserve-3d;
-  animation: category-orb-float 5s ease-in-out infinite;
-  transition: transform 350ms ease, box-shadow 350ms ease;
+  animation: category-card-float 5s ease-in-out infinite;
+  animation-delay: calc(var(--card-index, 0) * -0.45s);
+  transition: filter 350ms ease, transform 350ms ease;
 }
 
-.group:hover .category-orb,
-.group:focus-visible .category-orb {
-  border-color: #111;
-  box-shadow: inset -10px -8px 18px rgb(0 0 0 / 12%), 0 14px 22px rgb(0 0 0 / 16%);
-  transform: perspective(600px) rotateY(-12deg) rotateX(5deg) scale(1.06);
+.main-category-card:hover,
+.main-category-card:focus-visible {
+  z-index: 1;
+  filter: drop-shadow(0 1rem 0.8rem rgb(0 0 0 / 17%));
+  transform: perspective(900px) rotateY(0deg) rotateX(3deg) translateY(-0.2rem);
 }
 
-.category-orb::after {
+.main-category-image-wrap {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid rgb(0 0 0 / 8%);
+  border-radius: 0.2rem;
+  background: #f3f4f6;
+  box-shadow: 0 0.7rem 1.4rem rgb(0 0 0 / 12%);
+  transform: translateZ(0);
+}
+
+.main-category-image-wrap::after {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(135deg, rgb(255 255 255 / 40%), transparent 42%, rgb(0 0 0 / 8%));
+  background: linear-gradient(135deg, rgb(255 255 255 / 14%), transparent 45%, rgb(0 0 0 / 8%));
   content: "";
   pointer-events: none;
 }
 
-.category-orb-image {
+.main-category-image {
   width: 100%;
   height: 100%;
-  border-radius: inherit;
   object-fit: cover;
   object-position: center;
+  transform: translateZ(10px) scale(1.01);
+  transition: transform 550ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
-.category-orb-fallback {
+.main-category-card:hover .main-category-image,
+.main-category-card:focus-visible .main-category-image {
+  transform: translateZ(18px) scale(1.06);
+}
+
+.main-category-fallback {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
   color: #6b7280;
-  font-size: 1.25rem;
+  font-size: 1rem;
   font-weight: 500;
+}
+
+.main-category-name {
+  overflow: hidden;
+  color: #111;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.category-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.category-showcase-card {
+  color: inherit;
+  text-decoration: none;
+}
+
+.category-showcase-card:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 4px;
+}
+
+.category-showcase-image {
+  isolation: isolate;
+}
+
+.category-showcase-shade {
+  background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 12%) 100%);
+  pointer-events: none;
 }
 
 .home-gallery-section {
@@ -763,11 +927,6 @@ onBeforeUnmount(() => {
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-@keyframes category-orb-float {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -5px; }
-}
-
 @keyframes category-card-float {
   0%, 100% { translate: 0 0; }
   50% { translate: 0 -6px; }
@@ -807,14 +966,28 @@ onBeforeUnmount(() => {
     max-width: 38rem;
   }
 
-  .category-orb {
-    width: 5rem;
-    height: 5rem;
+  .main-category-card {
+    flex-basis: min(64vw, 15rem);
+    transform: none;
+  }
+
+  .main-category-card:hover,
+  .main-category-card:focus-visible {
+    transform: translateY(-0.15rem);
+  }
+
+  .main-category-controls {
+    display: none;
   }
 
   .home-gallery-card,
   .home-gallery-placeholder {
     flex-basis: min(74vw, 20rem);
+  }
+
+  .category-showcase-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
   }
 
   .home-gallery-card {
@@ -830,14 +1003,17 @@ onBeforeUnmount(() => {
   .hero-gallery-media,
   .hero-gallery-fill,
   .hero-gallery-progress span,
-  .category-orb,
+  .main-category-card,
+  .main-category-image,
   .home-gallery-card,
   .home-gallery-photo {
     transition: none;
     animation: none;
   }
 
-  .category-orb,
+  .main-category-card,
+  .main-category-card:hover,
+  .main-category-card:focus-visible,
   .home-gallery-card,
   .home-gallery-card:hover {
     transform: none;
