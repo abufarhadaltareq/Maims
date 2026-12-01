@@ -18,8 +18,8 @@
           </span>
         </div>
       </div>
-      <div class="relative mx-auto flex h-16 max-w-[1600px] items-center justify-between px-2 sm:h-[4.5rem] sm:px-4 md:h-20 md:px-6">
-        <div class="flex min-w-0 items-center">
+      <div class="relative mx-auto flex h-[4.5rem] max-w-[1600px] items-center justify-between px-2 sm:h-20 sm:px-4 md:h-24 md:px-6">
+        <div class="flex min-w-0 items-center gap-2">
           <button
             @click.stop="toggleCategoryMenu"
             @mouseenter="openCategoryMenuOnHover"
@@ -33,6 +33,11 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
             </svg>
           </button>
+          <span
+            v-if="auth.isAuthenticated"
+            class="max-w-[5rem] truncate text-[11px] font-medium text-[#695c4f] max-[359px]:hidden sm:max-w-[12rem] sm:text-sm"
+            :title="`Hello, ${auth.username}`"
+          >Hello, {{ auth.username }}</span>
         </div>
 
         <router-link to="/" aria-label="Maims — go to homepage" class="brand-mark-link absolute left-1/2 flex -translate-x-1/2 items-center justify-center">
@@ -40,9 +45,9 @@
             v-if="site.logoUrl"
             :src="site.logoUrl"
             :alt="site.storeName + ' logo'"
-            class="brand-mark-image block h-12 w-[min(13rem,calc(100vw-15.5rem))] object-contain sm:h-[60px] sm:w-[min(24rem,calc(100vw-22rem))] md:h-[72px] md:w-[min(28rem,calc(100vw-22rem))]"
+            class="brand-mark-image block h-14 w-[min(13rem,max(3.5rem,calc(100vw-16rem)))] object-contain sm:h-[68px] sm:w-[min(24rem,calc(100vw-22rem))] md:h-[84px] md:w-[min(30rem,calc(100vw-22rem))]"
           />
-          <svg v-else class="brand-mark-image block h-12 w-12 sm:h-[60px] sm:w-[60px] md:h-[72px] md:w-[72px]" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <svg v-else class="brand-mark-image block h-14 w-[min(13rem,max(3.5rem,calc(100vw-16rem)))] sm:h-[68px] sm:w-[68px] md:h-[84px] md:w-[84px]" viewBox="0 0 40 40" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="maimsLogoGradMobile" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stop-color="#111111" />
@@ -54,7 +59,7 @@
           </svg>
         </router-link>
         <div class="flex shrink-0 items-center justify-end gap-0.5 sm:gap-1">
-          <router-link to="/wishlist" class="header-icon-button relative flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-[#342c24] transition-colors hover:border-[#e6ddd0] hover:bg-[#fbf8f2] hover:text-[#765a2c] sm:h-10 sm:w-10" aria-label="Wishlist">
+          <router-link to="/wishlist" class="header-icon-button relative hidden h-9 w-9 items-center justify-center rounded-full border border-transparent text-[#342c24] transition-colors hover:border-[#e6ddd0] hover:bg-[#fbf8f2] hover:text-[#765a2c] min-[380px]:flex sm:h-10 sm:w-10" aria-label="Wishlist">
             <svg class="icon-motion h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.3 4.3 0 0 1 12 6.9a4.3 4.3 0 0 1 8.8 1.9Z"></path>
             </svg>
@@ -74,26 +79,6 @@
             </span>
           </router-link>
 
-          <!-- Account menu -->
-          <div class="relative">
-            <button @click.stop="isAccountOpen = !isAccountOpen" class="header-icon-button flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-[#342c24] transition-colors hover:border-[#e6ddd0] hover:bg-[#fbf8f2] hover:text-[#765a2c] sm:h-10 sm:w-10" aria-label="Account menu" :aria-expanded="isAccountOpen">
-              <svg class="icon-motion h-5 w-5 md:h-6 md:w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-              </svg>
-            </button>
-            <div v-if="isAccountOpen" class="absolute right-0 z-50 mt-2 w-48 overflow-hidden border border-black/15 bg-white py-1.5 text-gray-900 shadow-xl">
-              <template v-if="auth.isAuthenticated">
-                <p class="border-b border-gray-100 px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-400">Hi, {{ auth.username }}</p>
-                <router-link to="/profile" class="block px-4 py-2 text-sm hover:bg-gray-100">Profile</router-link>
-                <router-link to="/order-history" class="block px-4 py-2 text-sm hover:bg-gray-100">Orders</router-link>
-                <button @click.stop="logout" class="block w-full px-4 py-2 text-left text-sm font-semibold text-red-600 hover:bg-gray-50">Log Out</button>
-              </template>
-              <template v-else>
-                <router-link to="/log-in" class="block px-4 py-2 text-sm font-semibold hover:bg-gray-100">Log In</router-link>
-                <router-link to="/sign-up" class="block px-4 py-2 text-sm hover:bg-gray-100">Sign Up</router-link>
-              </template>
-            </div>
-          </div>
         </div>
       </div>
     </header>
@@ -125,11 +110,35 @@
             </button>
           </div>
         </form>
-        <div class="flex items-center justify-between border-b border-black/10 pb-3">
-          <h2 class="font-semibold uppercase tracking-[0.16em] text-sm">Shop</h2>
+        <div class="flex items-center justify-between gap-2 border-b border-black/10 pb-3">
+          <div ref="accountPickerRef" class="relative min-w-0">
+            <button
+              @click.stop="isAccountOpen = !isAccountOpen; isCurrencyOpen = false"
+              class="flex min-h-10 max-w-full items-center gap-2 rounded-full border border-[#d9cdbb] bg-[#fbf8f2] px-3 text-xs font-semibold text-[#51463b] transition hover:border-[#a88958] hover:bg-[#f3ece0]"
+              :aria-label="auth.isAuthenticated ? `Account menu for ${auth.username}` : 'Account menu'"
+              :aria-expanded="isAccountOpen"
+            >
+              <svg class="icon-motion h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+              </svg>
+              <span v-if="auth.isAuthenticated" class="truncate">Hello, {{ auth.username }}</span>
+            </button>
+            <div v-if="isAccountOpen" class="absolute left-0 top-full z-[70] mt-2 w-48 overflow-hidden rounded-xl border border-black/10 bg-white py-1.5 text-gray-900 shadow-xl">
+              <template v-if="auth.isAuthenticated">
+                <p class="border-b border-gray-100 px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-500">Hello, {{ auth.username }}</p>
+                <router-link to="/profile" class="block px-4 py-2 text-sm hover:bg-[#f3ece0]" @click="closeCategoryMenu">Profile</router-link>
+                <router-link to="/order-history" class="block px-4 py-2 text-sm hover:bg-[#f3ece0]" @click="closeCategoryMenu">Orders</router-link>
+                <button @click.stop="logout" class="block w-full px-4 py-2 text-left text-sm font-semibold text-red-600 hover:bg-[#f3ece0]">Log Out</button>
+              </template>
+              <template v-else>
+                <router-link to="/log-in" class="block px-4 py-2 text-sm font-semibold hover:bg-[#f3ece0]" @click="closeCategoryMenu">Log In</router-link>
+                <router-link to="/sign-up" class="block px-4 py-2 text-sm hover:bg-[#f3ece0]" @click="closeCategoryMenu">Sign Up</router-link>
+              </template>
+            </div>
+          </div>
           <div ref="currencyPickerRef" class="relative select-none">
             <button
-              @click.stop="isCurrencyOpen = !isCurrencyOpen"
+              @click.stop="isCurrencyOpen = !isCurrencyOpen; isAccountOpen = false"
               class="flex min-h-10 items-center gap-2 rounded-full border border-[#d9cdbb] bg-[#fbf8f2] px-3 text-xs font-semibold text-[#51463b] transition hover:border-[#a88958] hover:bg-[#f3ece0]"
               :aria-label="`Change currency, currently ${cartStore.currentCurrency}`"
               :aria-expanded="isCurrencyOpen"
@@ -158,6 +167,7 @@
         <nav class="flex-1 py-3">
         <router-link to="/all-products" class="block rounded-md border-b border-black/10 px-3 py-3 text-sm font-medium transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">All Products</router-link>
         <router-link to="/new-arrivals" class="block rounded-md border-b border-black/10 px-3 py-3 text-sm font-medium transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">New Arrivals</router-link>
+        <router-link to="/wishlist" class="block rounded-md border-b border-black/10 px-3 py-3 text-sm font-medium transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10 min-[380px]:hidden" @click="closeCategoryMenu">Wishlist</router-link>
           <CategoryMenuItem
             v-for="category in navCats"
             :key="category.slug"
@@ -168,17 +178,6 @@
           />
         </nav>
         <div class="mt-3 border-t border-black/15 pt-4">
-          <p class="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-gray-500">Account</p>
-          <template v-if="auth.isAuthenticated">
-            <p class="mb-2 text-sm">Signed in as {{ auth.username }}</p>
-            <router-link to="/profile" class="flex min-h-11 items-center rounded-md px-3 py-2 text-sm transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">Profile</router-link>
-            <router-link to="/order-history" class="flex min-h-11 items-center rounded-md px-3 py-2 text-sm transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">Orders</router-link>
-            <button @click="logout" class="flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium underline transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10">Log Out</button>
-          </template>
-          <template v-else>
-            <router-link to="/log-in" class="mr-3 inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium underline transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">Log In</router-link>
-            <router-link to="/sign-up" class="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm underline transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">Sign Up</router-link>
-          </template>
           <div v-if="site.socialLinks.length || site.whatsappEnabled" class="mt-4 flex items-center gap-3" aria-label="Social media links">
             <span class="mr-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-500">Follow</span>
             <a
@@ -387,6 +386,7 @@ const isPageScrolled = ref(false)
 const navCats = ref([])
 const headerRef = ref(null)
 const currencyPickerRef = ref(null)
+const accountPickerRef = ref(null)
 const headerHeight = ref(72)
 const sidebarSearchQuery = ref('')
 const newsletterEmail = ref('')
@@ -479,7 +479,11 @@ const updatePageScroll = () => {
   isPageScrolled.value = window.scrollY > 24
 }
 const onDocumentClick = (event) => {
-  if (!headerRef.value?.contains(event.target) && !currencyPickerRef.value?.contains(event.target)) {
+  if (
+    !headerRef.value?.contains(event.target) &&
+    !currencyPickerRef.value?.contains(event.target) &&
+    !accountPickerRef.value?.contains(event.target)
+  ) {
     isCurrencyOpen.value = false
     isAccountOpen.value = false
   }
@@ -522,6 +526,7 @@ const submitSidebarSearch = () => {
 const logout = async () => {
   await auth.logout()
   isAccountOpen.value = false
+  closeCategoryMenu()
   router.push('/')
 }
 

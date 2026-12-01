@@ -133,26 +133,25 @@
   transform: translateZ(14px) scale(1.045);
 }
 
-@keyframes brand-mark-drift {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-}
-
-.brand-mark-link {
-  transition: transform 280ms cubic-bezier(0.2, 0.75, 0.25, 1);
-}
-.brand-mark-link:hover,
-.brand-mark-link:focus-visible {
-  transform: translateX(-50%) scale(1.035);
-}
 .brand-mark-image {
   transform-origin: center;
-  animation: brand-mark-drift 6s ease-in-out infinite;
-  transition: filter 280ms ease;
+  animation: none;
+  transition: transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1), filter 260ms ease;
 }
 .brand-mark-link:hover .brand-mark-image,
-.brand-mark-link:focus-visible .brand-mark-image {
-  filter: drop-shadow(0 5px 8px rgba(118, 90, 44, 0.22));
+.brand-mark-link:focus-visible .brand-mark-image,
+.brand-mark-link:active .brand-mark-image {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 7px rgba(168, 137, 88, 0.72))
+    drop-shadow(0 0 18px rgba(168, 137, 88, 0.42));
+}
+
+@media (max-width: 379px) {
+  .brand-mark-link:hover .brand-mark-image,
+  .brand-mark-link:focus-visible .brand-mark-image,
+  .brand-mark-link:active .brand-mark-image {
+    transform: scale(1.04);
+  }
 }
 
 /* Give inline navigation and action icons a consistent, restrained response. */
@@ -376,11 +375,11 @@ a:active > svg {
   .reveal-init { opacity: 1; transform: none; transition: none; }
   .ticker-track { animation: none !important; }
   .brand-mark-image { animation: none; transition: none; }
-  .brand-mark-link,
   a > svg,
   button > svg { transition: none; }
-  .brand-mark-link:hover,
-  .brand-mark-link:focus-visible,
+  .brand-mark-link:hover .brand-mark-image,
+  .brand-mark-link:focus-visible .brand-mark-image,
+  .brand-mark-link:active .brand-mark-image,
   a:hover > svg,
   a:focus-visible > svg,
   button:hover > svg,
