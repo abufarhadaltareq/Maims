@@ -36,8 +36,8 @@
           <span
             v-if="auth.isAuthenticated"
             class="max-w-[5rem] truncate text-[11px] font-medium text-[#695c4f] max-[359px]:hidden sm:max-w-[12rem] sm:text-sm"
-            :title="`Hello, ${auth.username}`"
-          >Hello, {{ auth.username }}</span>
+            :title="`Hi, ${auth.username}`"
+          >Hi, {{ auth.username }}</span>
         </div>
 
         <router-link to="/" aria-label="Maims — go to homepage" class="brand-mark-link absolute left-1/2 flex -translate-x-1/2 items-center justify-center">
@@ -45,9 +45,9 @@
             v-if="site.logoUrl"
             :src="site.logoUrl"
             :alt="site.storeName + ' logo'"
-            class="brand-mark-image block h-14 w-[min(13rem,max(3.5rem,calc(100vw-16rem)))] max-[379px]:w-10 object-contain sm:h-[68px] sm:w-[min(24rem,calc(100vw-22rem))] md:h-[84px] md:w-[min(30rem,calc(100vw-22rem))]"
+            class="brand-mark-image block h-14 w-[min(13rem,max(3.5rem,calc(100vw-16rem)))] max-[379px]:h-[60px] max-[379px]:w-11 object-contain sm:h-[68px] sm:w-[min(24rem,calc(100vw-22rem))] md:h-[84px] md:w-[min(30rem,calc(100vw-22rem))]"
           />
-          <svg v-else class="brand-mark-image block h-14 w-[min(13rem,max(3.5rem,calc(100vw-16rem)))] max-[379px]:w-10 sm:h-[68px] sm:w-[68px] md:h-[84px] md:w-[84px]" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <svg v-else class="brand-mark-image block h-14 w-[min(13rem,max(3.5rem,calc(100vw-16rem)))] max-[379px]:h-[60px] max-[379px]:w-11 sm:h-[68px] sm:w-[68px] md:h-[84px] md:w-[84px]" viewBox="0 0 40 40" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="maimsLogoGradMobile" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stop-color="#111111" />
@@ -58,7 +58,7 @@
             <path d="M13 27.5V12.5L20 22.5L27 12.5V27.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </router-link>
-        <div class="flex shrink-0 items-center justify-end gap-0.5 sm:gap-1">
+        <div class="flex shrink-0 items-center justify-end gap-0.5 max-[379px]:mr-[-6px] sm:gap-1">
           <router-link to="/wishlist" class="header-icon-button relative flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-[#342c24] transition-colors hover:border-[#e6ddd0] hover:bg-[#fbf8f2] hover:text-[#765a2c] sm:h-10 sm:w-10" aria-label="Wishlist">
             <svg class="icon-motion h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.3 4.3 0 0 1 12 6.9a4.3 4.3 0 0 1 8.8 1.9Z"></path>
@@ -121,11 +121,11 @@
               <svg class="icon-motion h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
               </svg>
-              <span v-if="auth.isAuthenticated" class="truncate">Hello, {{ auth.username }}</span>
+              <span v-if="auth.isAuthenticated" class="truncate">Hi, {{ auth.username }}</span>
             </button>
             <div v-if="isAccountOpen" class="absolute left-0 top-full z-[70] mt-2 w-48 overflow-hidden rounded-xl border border-black/10 bg-white py-1.5 text-gray-900 shadow-xl">
               <template v-if="auth.isAuthenticated">
-                <p class="border-b border-gray-100 px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-500">Hello, {{ auth.username }}</p>
+                <p class="border-b border-gray-100 px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-500">Hi, {{ auth.username }}</p>
                 <router-link to="/profile" class="block px-4 py-2 text-sm hover:bg-[#f3ece0]" @click="closeCategoryMenu">Profile</router-link>
                 <router-link to="/order-history" class="block px-4 py-2 text-sm hover:bg-[#f3ece0]" @click="closeCategoryMenu">Orders</router-link>
                 <button @click.stop="logout" class="block w-full px-4 py-2 text-left text-sm font-semibold text-red-600 hover:bg-[#f3ece0]">Log Out</button>
