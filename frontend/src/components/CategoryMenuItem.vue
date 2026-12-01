@@ -6,11 +6,11 @@
   >
     <div
       class="flex items-center gap-3 rounded-lg transition-colors"
-      :class="isOpen ? 'bg-white/80' : 'hover:bg-white/70'"
+      :class="isOpen ? 'bg-white' : 'hover:bg-white/80 focus-within:bg-white/80 active:bg-white'"
     >
       <router-link
         :to="`/category/${category.slug}`"
-        class="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-black"
+        class="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-black"
         @click="$emit('navigate')"
       >
         <img
@@ -40,7 +40,7 @@
       <button
         v-if="category.children?.length"
         type="button"
-        class="mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-black/10 hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-black"
+        class="mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-black/10 hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-black sm:mr-2"
         :aria-expanded="isOpen"
         :aria-label="`${isOpen ? 'Hide' : 'Show'} ${category.name} subcategories`"
         @click.stop="toggleChildren"
@@ -77,6 +77,7 @@ const suppressHoverUntilLeave = ref(false)
 const isOpen = computed(() => expanded.value || hovered.value)
 
 const onMouseEnter = () => {
+  if (!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return
   if (!suppressHoverUntilLeave.value) hovered.value = true
 }
 

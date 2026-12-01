@@ -7,6 +7,12 @@
       class="hero-gallery relative isolate w-full overflow-hidden bg-transparent text-white"
       :style="{
         '--hero-accent': siteStore.heroAccent,
+        '--hero-overlay': siteStore.heroOverlay / 100,
+        '--hero-height': siteStore.heroHeight === 'full'
+          ? 'calc(100svh - var(--header-height, 72px))'
+          : siteStore.heroHeight === 'medium'
+            ? 'min(78svh, 49rem)'
+            : 'min(88svh, 56rem)',
       }"
       aria-label="Featured collections"
     >
@@ -25,9 +31,7 @@
             :src="slide.video_url"
             :poster="slide.image_url || undefined"
             class="hero-gallery-media absolute inset-0 h-full w-full object-contain"
-            :class="{
-              'hero-gallery-media-active': index === currentSlide,
-            }"
+            :class="{ 'hero-gallery-media-active': index === currentSlide }"
             :autoplay="index === currentSlide"
             controls muted loop playsinline preload="metadata"
             :aria-label="slide.title || `Hero video ${index + 1}`"
@@ -37,13 +41,12 @@
             :src="slide.image_url"
             :alt="slide.title || `Hero image ${index + 1}`"
             class="hero-gallery-media absolute inset-0 h-full w-full object-contain"
-            :class="{
-              'hero-gallery-media-active': index === currentSlide,
-            }"
+            :class="{ 'hero-gallery-media-active': index === currentSlide }"
             decoding="async"
           />
         </template>
       </div>
+      <div class="hero-gallery-shade absolute inset-0" aria-hidden="true"></div>
 
       <div class="hero-gallery-inner relative z-10 mx-auto flex h-full min-h-[inherit] max-w-[1500px] flex-col justify-end px-4 pb-8 pt-16 sm:px-7 sm:pb-10 lg:pb-12">
         <div
@@ -51,6 +54,7 @@
           class="hero-gallery-copy max-w-3xl"
           :class="{
             'hero-gallery-copy-shadow': siteStore.heroTextShadow,
+            'hero-gallery-copy-card': siteStore.heroGlassCards,
           }"
         >
           <p v-if="siteStore.heroEyebrow" class="mb-4 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.24em] text-white/85 sm:text-xs sm:tracking-[0.32em]">
@@ -170,24 +174,25 @@
 
     <section v-if="isHomePage" class="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 sm:py-10">
       <h2 class="mb-4 border-b border-black pb-3 text-xl font-semibold tracking-tight sm:mb-6 sm:text-2xl">Shop by Category</h2>
-      <div v-if="showcaseLoading" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-label="Loading categories">
+      <div v-if="showcaseLoading" class="category-showcase-grid" aria-label="Loading categories">
         <div v-for="i in 2" :key="`category-placeholder-${i}`" class="aspect-[4/5] animate-pulse bg-gray-100"></div>
       </div>
-      <div v-else-if="showcase.length" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div v-else-if="showcase.length" class="category-showcase-grid">
         <router-link
           v-for="entry in showcase"
           :key="'category-' + entry.category.id"
           :to="`/category/${entry.category.slug}`"
-          class="group flex min-w-0 flex-col"
+          class="category-showcase-card group flex min-w-0 flex-col"
         >
-          <div class="relative aspect-[4/5] w-full overflow-hidden bg-gray-100">
+          <div class="category-showcase-image relative aspect-[4/5] w-full overflow-hidden bg-gray-100">
             <img
               :src="entry.category.image_url || entry.products[0]?.get_thumbnail || entry.products[0]?.get_image || 'https://placehold.co/600x750?text=Category'"
               :alt="entry.category.name"
-              class="absolute inset-0 h-full w-full object-cover object-center"
+              class="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.035]"
               loading="lazy"
               decoding="async"
             />
+            <span class="category-showcase-shade absolute inset-0" aria-hidden="true"></span>
           </div>
           <div class="flex items-center justify-between gap-2 pt-3">
             <h3 class="truncate text-sm font-medium text-black">{{ entry.category.name }}</h3>
@@ -515,7 +520,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .hero-gallery {
-  min-height: calc(100svh - var(--header-height, 72px));
+  min-height: var(--hero-height, min(88svh, 56rem));
 }
 
 .hero-gallery-backdrop {
@@ -527,13 +532,13 @@ onBeforeUnmount(() => {
 .hero-gallery-fill {
   z-index: 0;
   opacity: 0;
-  filter: blur(18px);
-  transform: scale(1.08);
+  filter: blur(24px);
+  transform: scale(1.12);
   transition: opacity 500ms ease;
 }
 
 .hero-gallery-fill-active {
-  opacity: 0.62;
+  opacity: 0.72;
 }
 
 .hero-gallery-media {
@@ -547,12 +552,58 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 
+.hero-gallery-shade {
+  z-index: 2;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / calc(var(--hero-overlay) * 0.76)) 0%, rgb(0 0 0 / calc(var(--hero-overlay) * 0.28)) 55%, transparent 100%),
+    linear-gradient(0deg, rgb(0 0 0 / calc(var(--hero-overlay) * 0.72)) 0%, transparent 62%);
+  pointer-events: none;
+}
+
 .hero-gallery-inner {
   min-height: inherit;
 }
 
+.hero-gallery-copy {
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+
+.hero-gallery-copy-card {
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 1rem;
+  background: rgb(12 12 12 / 25%);
+  box-shadow: 0 18px 60px rgb(0 0 0 / 12%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
 .hero-gallery-copy-shadow h1 {
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.32);
+}
+
+.category-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.category-showcase-card {
+  color: inherit;
+  text-decoration: none;
+}
+
+.category-showcase-card:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 4px;
+}
+
+.category-showcase-image {
+  isolation: isolate;
+}
+
+.category-showcase-shade {
+  background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 12%) 100%);
+  pointer-events: none;
 }
 
 .hero-gallery-progress {
@@ -567,8 +618,21 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 639px) {
+  .hero-gallery {
+    min-height: max(34rem, var(--hero-height, 88svh));
+  }
+
   .hero-gallery-footer {
     align-items: center;
+  }
+
+  .hero-gallery-copy {
+    padding: 1rem;
+  }
+
+  .category-showcase-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
   }
 }
 

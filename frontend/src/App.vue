@@ -1,7 +1,11 @@
 <template>
   <div class="min-h-screen flex flex-col font-brand text-gray-900 bg-white" :style="{ '--header-height': `${headerHeight}px` }">
     <!-- Header Block -->
-    <header ref="headerRef" class="sticky top-0 z-50 border-b border-black/10 bg-white/75 text-gray-900 backdrop-blur-xl">
+    <header
+      ref="headerRef"
+      class="sticky top-0 z-50 border-b border-black/10 text-gray-900 backdrop-blur-xl transition-colors duration-300"
+      :class="isPageScrolled ? 'bg-white/55' : 'bg-white/95'"
+    >
       <!-- Scrolling admin ticker: Admin → Store settings → Top scrolling messages.
            One message per line, loops seamlessly; hidden when disabled or empty. -->
       <div v-if="site.tickerEnabled && site.tickerMessages.length" class="bg-gradient-brand text-white overflow-hidden" role="marquee" aria-label="Store announcements">
@@ -18,9 +22,9 @@
         <div class="flex min-w-0 items-center gap-1 sm:gap-2">
           <button
             @click.stop="toggleCategoryMenu"
-            @mouseenter="openCategoryMenu"
+            @mouseenter="openCategoryMenuOnHover"
             @mouseleave="scheduleCategoryMenuClose"
-            class="flex h-9 w-9 shrink-0 items-center justify-center border border-black/15 text-black transition-colors hover:bg-black hover:text-white sm:h-10 sm:w-10"
+            class="flex h-11 w-11 shrink-0 items-center justify-center border border-black/15 text-black transition-colors hover:bg-black hover:text-white focus-visible:bg-black focus-visible:text-white sm:h-10 sm:w-10"
             :aria-expanded="isCatMenuOpen"
             aria-label="Open category menu"
             aria-controls="category-menu"
@@ -134,14 +138,14 @@
       @mouseenter="clearCategoryMenuClose"
       @mouseleave="scheduleCategoryMenuClose"
     >
-      <aside id="category-menu" class="flex h-full w-[min(88vw,24rem)] flex-col overflow-y-auto border-r border-black/10 bg-white/80 px-4 py-5 text-gray-900 shadow-2xl backdrop-blur-2xl sm:w-[min(75vw,28rem)] sm:px-7 lg:w-[min(34vw,30rem)]" aria-label="Shop categories">
+      <aside id="category-menu" class="flex h-full w-[min(88vw,24rem)] flex-col overflow-y-auto border-r border-black/10 bg-white/95 px-4 py-5 text-gray-900 shadow-2xl backdrop-blur-2xl sm:w-[min(75vw,28rem)] sm:px-7 lg:w-[min(34vw,30rem)]" aria-label="Shop categories">
         <div class="flex items-center justify-between border-b border-black/10 pb-3">
           <h2 class="font-semibold uppercase tracking-[0.16em] text-sm">Shop</h2>
-          <button class="flex h-9 w-9 items-center justify-center border border-black/15 text-xl" @click="closeCategoryMenu" aria-label="Close category menu">×</button>
+          <button class="flex h-11 w-11 items-center justify-center border border-black/15 text-xl transition-colors hover:bg-black hover:text-white focus-visible:bg-black focus-visible:text-white" @click="closeCategoryMenu" aria-label="Close category menu">×</button>
         </div>
         <nav class="flex-1 py-3">
-          <router-link to="/all-products" class="block border-b border-black/10 py-3 text-sm font-medium" @click="closeCategoryMenu">All Products</router-link>
-          <router-link to="/new-arrivals" class="block border-b border-black/10 py-3 text-sm font-medium" @click="closeCategoryMenu">New Arrivals</router-link>
+        <router-link to="/all-products" class="block rounded-md border-b border-black/10 px-3 py-3 text-sm font-medium transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">All Products</router-link>
+        <router-link to="/new-arrivals" class="block rounded-md border-b border-black/10 px-3 py-3 text-sm font-medium transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">New Arrivals</router-link>
           <CategoryMenuItem
             v-for="category in navCats"
             :key="category.slug"
@@ -155,13 +159,13 @@
           <p class="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-gray-500">Account</p>
           <template v-if="auth.isAuthenticated">
             <p class="mb-2 text-sm">Signed in as {{ auth.username }}</p>
-            <router-link to="/profile" class="block py-2 text-sm" @click="closeCategoryMenu">Profile</router-link>
-            <router-link to="/order-history" class="block py-2 text-sm" @click="closeCategoryMenu">Orders</router-link>
-            <button @click="logout" class="py-2 text-sm font-medium underline">Log Out</button>
+            <router-link to="/profile" class="flex min-h-11 items-center rounded-md px-3 py-2 text-sm transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">Profile</router-link>
+            <router-link to="/order-history" class="flex min-h-11 items-center rounded-md px-3 py-2 text-sm transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">Orders</router-link>
+            <button @click="logout" class="flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium underline transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10">Log Out</button>
           </template>
           <template v-else>
-            <router-link to="/log-in" class="mr-5 py-2 text-sm font-medium underline" @click="closeCategoryMenu">Log In</router-link>
-            <router-link to="/sign-up" class="py-2 text-sm underline" @click="closeCategoryMenu">Sign Up</router-link>
+            <router-link to="/log-in" class="mr-3 inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium underline transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">Log In</router-link>
+            <router-link to="/sign-up" class="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm underline transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">Sign Up</router-link>
           </template>
           <div v-if="site.socialLinks.length || site.whatsappEnabled" class="mt-4 flex items-center gap-3" aria-label="Social media links">
             <span class="mr-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-500">Follow</span>
@@ -367,6 +371,7 @@ const countryFlag = computed(() => FLAGS[activeRegion.value.country] || '🌍')
 const isCurrencyOpen = ref(false)
 const isAccountOpen = ref(false)
 const isCatMenuOpen = ref(false)
+const isPageScrolled = ref(false)
 const navCats = ref([])
 const headerRef = ref(null)
 const headerHeight = ref(72)
@@ -381,6 +386,7 @@ const contactDone = ref(false)
 const contactError = ref('')
 let categoryMenuCloseTimer = null
 let headerResizeObserver = null
+let categoryMenuOpenedByHover = false
 
 // Hand the address to the backend (POST /api/v1/newsletter/subscribe/), which
 // re-checks the admin consent row and forwards it to the shop mailbox. The old
@@ -425,22 +431,38 @@ const openCategoryMenu = () => {
   clearCategoryMenuClose()
   isCatMenuOpen.value = true
 }
+const openCategoryMenuOnHover = () => {
+  if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) {
+    if (!isCatMenuOpen.value) categoryMenuOpenedByHover = true
+    openCategoryMenu()
+  }
+}
 const scheduleCategoryMenuClose = () => {
   clearCategoryMenuClose()
   categoryMenuCloseTimer = setTimeout(() => {
     isCatMenuOpen.value = false
+    categoryMenuOpenedByHover = false
   }, 250)
 }
 const closeCategoryMenu = () => {
   clearCategoryMenuClose()
   isCatMenuOpen.value = false
+  categoryMenuOpenedByHover = false
 }
 const toggleCategoryMenu = () => {
+  if (isCatMenuOpen.value && categoryMenuOpenedByHover) {
+    categoryMenuOpenedByHover = false
+    clearCategoryMenuClose()
+    return
+  }
   if (isCatMenuOpen.value) closeCategoryMenu()
   else openCategoryMenu()
 }
 const updateHeaderHeight = () => {
   headerHeight.value = headerRef.value?.getBoundingClientRect().bottom || 0
+}
+const updatePageScroll = () => {
+  isPageScrolled.value = window.scrollY > 24
 }
 const onDocumentClick = (event) => {
   if (!headerRef.value?.contains(event.target)) {
@@ -498,11 +520,13 @@ onMounted(async () => {
     console.error('Category menu could not load:', error)
   }
   updateHeaderHeight()
+  updatePageScroll()
   if (headerRef.value && typeof ResizeObserver !== 'undefined') {
     headerResizeObserver = new ResizeObserver(updateHeaderHeight)
     headerResizeObserver.observe(headerRef.value)
   }
   window.addEventListener('resize', updateHeaderHeight)
+  window.addEventListener('scroll', updatePageScroll, { passive: true })
   document.addEventListener('click', onDocumentClick)
   document.addEventListener('keydown', onKeydown)
 })
@@ -511,6 +535,7 @@ onBeforeUnmount(() => {
   clearCategoryMenuClose()
   headerResizeObserver?.disconnect()
   window.removeEventListener('resize', updateHeaderHeight)
+  window.removeEventListener('scroll', updatePageScroll)
   document.removeEventListener('click', onDocumentClick)
   document.removeEventListener('keydown', onKeydown)
 })
