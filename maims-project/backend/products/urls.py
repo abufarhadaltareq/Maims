@@ -14,6 +14,7 @@ urlpatterns = [
     path('social-feed/', views.SocialFeedList.as_view()),
     path('categories/', views.CategoryList.as_view()),
     path('hero-slides/', views.HeroSlideList.as_view()),
+    path('homepage-gallery/', views.HomepageGalleryImageList.as_view()),
     path('hero-banner/', views.hero_banner_settings, name='hero_banner_settings'),
     path('category-showcase/', views.CategoryShowcase.as_view()),
     path('products/category/<slug:category_slug>/', views.CategoryProducts.as_view()),

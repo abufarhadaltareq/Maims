@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from .models import (
-    Product, Category, CurrencyPrice, CustomerNotificationSettings, HeroBannerSettings, HeroSlide, Order, OrderItem, ProductMedia,
+    Product, Category, CurrencyPrice, CustomerNotificationSettings, HeroBannerSettings, HeroSlide, HomepageGalleryImage, Order, OrderItem, ProductMedia,
     Review, SiteSettings, UserProfile, WishlistItem,
 )
 
@@ -20,6 +20,14 @@ class HeroSlideSerializer(serializers.ModelSerializer):
         model = HeroSlide
         fields = ("id", "title", "subtitle", "badge_text", "button_text", "button_link",
                   "image_url", "video_url", "media_type", "order", "is_active")
+
+
+class HomepageGalleryImageSerializer(serializers.ModelSerializer):
+    image_url = serializers.CharField(source='get_image_url', read_only=True)
+
+    class Meta:
+        model = HomepageGalleryImage
+        fields = ('id', 'image_url', 'order')
 
 
 class HeroBannerSettingsSerializer(serializers.ModelSerializer):

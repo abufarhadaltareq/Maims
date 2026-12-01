@@ -22,11 +22,11 @@ from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import Avg, Count, F, Prefetch, Q
 from rest_framework.authtoken.models import Token
-from .models import Category, CurrencyPrice, CustomerNotificationSettings, HeroBannerSettings, HeroSlide, Order, OrderItem, Product, Review, SiteSettings, UserProfile, WishlistItem
+from .models import Category, CurrencyPrice, CustomerNotificationSettings, HeroBannerSettings, HeroSlide, HomepageGalleryImage, Order, OrderItem, Product, Review, SiteSettings, UserProfile, WishlistItem
 from . import facebook
 from . import notifications
 from .serializers import (
-    CategorySerializer, CustomerNotificationSettingsSerializer, HeroBannerSettingsSerializer, HeroSlideSerializer, OrderSerializer,
+    CategorySerializer, CustomerNotificationSettingsSerializer, HeroBannerSettingsSerializer, HeroSlideSerializer, HomepageGalleryImageSerializer, OrderSerializer,
     ProductSerializer, ReviewCreateSerializer,
     ReviewSerializer, SiteSettingsSerializer, UserProfileSerializer,
     RegisterSerializer, UserSerializer, WishlistAddSerializer, WishlistItemSerializer,
@@ -333,6 +333,16 @@ class HeroSlideList(APIView):
     def get(self, request, format=None):
         slides = HeroSlide.objects.filter(is_active=True).order_by('order', 'id')
         serializer = HeroSlideSerializer(slides, many=True)
+        return Response(serializer.data)
+
+
+class HomepageGalleryImageList(APIView):
+    """Active image-only homepage gallery items, ordered for display."""
+    permission_classes = [AllowAny]
+
+    def get(self, request, format=None):
+        images = HomepageGalleryImage.objects.filter(is_active=True)
+        serializer = HomepageGalleryImageSerializer(images, many=True)
         return Response(serializer.data)
 
 

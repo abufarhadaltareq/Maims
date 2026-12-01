@@ -7,64 +7,68 @@
       class="hero-gallery relative isolate w-full overflow-hidden bg-transparent text-white"
       :style="{
         '--hero-accent': siteStore.heroAccent,
-        '--hero-overlay': siteStore.heroOverlay / 100,
         '--hero-height': siteStore.heroHeight === 'full'
           ? 'calc(100svh - var(--header-height, 72px))'
           : siteStore.heroHeight === 'medium'
             ? 'min(78svh, 49rem)'
             : 'min(88svh, 56rem)',
       }"
+      :class="{ 'hero-gallery-has-panel': siteStore.heroShowCopy || siteStore.heroShowProgress || (siteStore.heroShowNavigation && heroSlides.length > 1) }"
       aria-label="Featured collections"
     >
-      <div class="hero-gallery-backdrop absolute inset-0" aria-hidden="true">
-        <template v-for="(slide, index) in heroSlides" :key="slide.id || index">
-          <img
-            v-if="slide.image_url"
-            :src="slide.image_url"
-            alt=""
-            class="hero-gallery-fill absolute inset-0 h-full w-full object-cover"
-            :class="{ 'hero-gallery-fill-active': index === currentSlide }"
-            decoding="async"
-          />
-          <video
-            v-if="slide.media_type === 'video' && slide.video_url"
-            :src="slide.video_url"
-            :poster="slide.image_url || undefined"
-            class="hero-gallery-media absolute inset-0 h-full w-full object-contain"
-            :class="{ 'hero-gallery-media-active': index === currentSlide }"
-            :autoplay="index === currentSlide"
-            controls muted loop playsinline preload="metadata"
-            :aria-label="slide.title || `Hero video ${index + 1}`"
-          ></video>
-          <img
-            v-else
-            :src="slide.image_url"
-            :alt="slide.title || `Hero image ${index + 1}`"
-            class="hero-gallery-media absolute inset-0 h-full w-full object-contain"
-            :class="{ 'hero-gallery-media-active': index === currentSlide }"
-            decoding="async"
-          />
-        </template>
+      <div class="hero-gallery-stage relative isolate overflow-hidden">
+        <div class="hero-gallery-backdrop absolute inset-0" aria-hidden="true">
+          <template v-for="(slide, index) in heroSlides" :key="slide.id || index">
+            <img
+              v-if="slide.image_url"
+              :src="slide.image_url"
+              alt=""
+              class="hero-gallery-fill absolute inset-0 h-full w-full object-cover"
+              :class="{ 'hero-gallery-fill-active': index === currentSlide }"
+              decoding="async"
+            />
+            <video
+              v-if="slide.media_type === 'video' && slide.video_url"
+              :src="slide.video_url"
+              :poster="slide.image_url || undefined"
+              class="hero-gallery-media absolute inset-0 h-full w-full object-contain"
+              :class="{ 'hero-gallery-media-active': index === currentSlide }"
+              :autoplay="index === currentSlide"
+              controls muted loop playsinline preload="metadata"
+              :aria-label="slide.title || `Hero video ${index + 1}`"
+            ></video>
+            <img
+              v-else
+              :src="slide.image_url"
+              :alt="slide.title || `Hero image ${index + 1}`"
+              class="hero-gallery-media absolute inset-0 h-full w-full object-contain"
+              :class="{ 'hero-gallery-media-active': index === currentSlide }"
+              decoding="async"
+            />
+          </template>
+        </div>
       </div>
-      <div class="hero-gallery-shade absolute inset-0" aria-hidden="true"></div>
 
-      <div class="hero-gallery-inner relative z-10 mx-auto flex h-full min-h-[inherit] max-w-[1500px] flex-col justify-end px-4 pb-8 pt-16 sm:px-7 sm:pb-10 lg:pb-12">
+      <aside
+        v-if="siteStore.heroShowCopy || siteStore.heroShowProgress || (siteStore.heroShowNavigation && heroSlides.length > 1)"
+        class="hero-gallery-panel"
+      >
         <div
           v-if="siteStore.heroShowCopy"
-          class="hero-gallery-copy max-w-3xl"
+          class="hero-gallery-copy"
           :class="{
             'hero-gallery-copy-shadow': siteStore.heroTextShadow,
             'hero-gallery-copy-card': siteStore.heroGlassCards,
           }"
         >
-          <p v-if="siteStore.heroEyebrow" class="mb-4 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.24em] text-white/85 sm:text-xs sm:tracking-[0.32em]">
+          <p v-if="siteStore.heroEyebrow" class="mb-4 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/85 sm:text-xs sm:tracking-[0.28em]">
             <span class="h-px w-8 bg-[var(--hero-accent)]"></span>
             {{ siteStore.storeName }} <span class="text-[var(--hero-accent)]">/</span> {{ siteStore.heroEyebrow }}
           </p>
           <p v-if="currentHeroSlide.badge_text" class="mb-4 inline-flex rounded-full border border-white/40 bg-black/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 sm:text-xs">
             {{ currentHeroSlide.badge_text }}
           </p>
-          <h1 class="max-w-3xl font-brand text-4xl font-medium leading-[1.03] tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl xl:text-[5.25rem]">
+          <h1 class="max-w-3xl font-brand text-3xl font-medium leading-[1.03] tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl">
             {{ currentHeroSlide.title || config.heroBannerTitle }}
           </h1>
           <p v-if="currentHeroSlide.subtitle || config.heroBannerSubtitle" class="mt-4 max-w-xl text-sm leading-relaxed text-white/85 sm:mt-5 sm:text-base lg:text-lg">
@@ -80,37 +84,37 @@
           </a>
         </div>
 
-        <div v-if="siteStore.heroShowProgress || (siteStore.heroShowNavigation && heroSlides.length > 1)" class="hero-gallery-footer mt-9 flex items-end justify-between gap-5 sm:mt-12">
-          <div v-if="siteStore.heroShowProgress" class="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
-            <div class="hero-gallery-progress h-px max-w-48 flex-1 bg-white/50 sm:max-w-64" aria-hidden="true">
+        <div v-if="siteStore.heroShowProgress || (siteStore.heroShowNavigation && heroSlides.length > 1)" class="hero-gallery-footer">
+          <div v-if="siteStore.heroShowProgress" class="flex min-w-0 items-center gap-4">
+            <span class="shrink-0 text-xs tabular-nums text-white/65">{{ String(currentSlide + 1).padStart(2, '0') }} <span aria-hidden="true">/</span> {{ String(heroSlides.length).padStart(2, '0') }}</span>
+            <div class="hero-gallery-progress h-px min-w-0 flex-1 bg-white/30" aria-hidden="true">
               <span :style="{ width: `${((currentSlide + 1) / heroSlides.length) * 100}%` }"></span>
             </div>
           </div>
 
-          <div v-if="siteStore.heroShowNavigation && heroSlides.length > 1" class="flex max-w-[68vw] shrink-0 items-center gap-2 overflow-x-auto sm:max-w-none sm:gap-3">
+          <div v-if="siteStore.heroShowNavigation && heroSlides.length > 1" class="hero-gallery-navigation">
             <button
               v-for="(item, index) in heroSlides"
               :key="item.id || index"
               @click="goToSlide(index)"
-              class="hero-gallery-dot h-2.5 w-2.5 shrink-0 rounded-full transition"
-              :class="index === currentSlide ? 'scale-110 bg-white' : 'bg-white/45 hover:bg-white/80'"
+              class="hero-gallery-dot"
+              :class="index === currentSlide ? 'hero-gallery-dot-active' : ''"
               :aria-label="`Show slide ${index + 1}: ${item.title || 'Featured collection'}`"
               :aria-current="index === currentSlide ? 'true' : undefined"
             ></button>
-            <span class="mx-1 hidden h-7 w-px bg-white/30 sm:block" aria-hidden="true"></span>
             <button
               @click="previousSlide"
-              class="hero-gallery-arrow hidden h-10 w-10 items-center justify-center rounded-full border border-white/40 text-xl transition hover:border-[var(--hero-accent)] hover:bg-[var(--hero-accent)] hover:text-black sm:flex"
+              class="hero-gallery-arrow"
               aria-label="Previous hero slide"
             >←</button>
             <button
               @click="nextSlide"
-              class="hero-gallery-arrow flex h-10 w-10 items-center justify-center rounded-full border border-white/70 text-xl transition hover:border-[var(--hero-accent)] hover:bg-[var(--hero-accent)] hover:text-black sm:h-12 sm:w-12"
+              class="hero-gallery-arrow"
               aria-label="Next hero slide"
             >→</button>
           </div>
         </div>
-      </div>
+      </aside>
     </section>
 
     <nav
@@ -129,21 +133,54 @@
             :to="`/category/${category.slug}`"
             class="group flex w-24 flex-none snap-start flex-col items-center gap-2.5 text-center sm:w-28 sm:gap-3"
           >
-            <span class="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-black/15 bg-gray-100 transition group-hover:border-black group-hover:ring-2 group-hover:ring-black/10 sm:h-24 sm:w-24">
+            <span class="category-orb">
               <img
                 v-if="category.image_url || category.children?.find((child) => child.image_url)?.image_url"
                 :src="category.image_url || category.children.find((child) => child.image_url).image_url"
                 :alt="category.name"
-                class="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                class="category-orb-image"
                 loading="lazy"
               />
-              <span v-else class="text-xl font-medium text-gray-500">{{ category.name.slice(0, 1) }}</span>
+              <span v-else class="category-orb-fallback">{{ category.name.slice(0, 1) }}</span>
             </span>
             <span class="text-xs font-semibold uppercase tracking-wide text-black sm:text-sm">{{ category.name }}</span>
           </router-link>
         </div>
       </div>
     </nav>
+
+    <section v-if="isHomePage && (galleryLoading || galleryImages.length)" class="home-gallery-section mx-auto max-w-[1500px] px-4 pb-7 sm:px-7 sm:pb-10">
+      <div class="mb-4 flex items-end justify-between border-b border-black pb-3 sm:mb-6">
+        <div>
+          <p class="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-500 sm:text-xs">A visual edit</p>
+          <h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Featured Gallery</h2>
+        </div>
+        <span v-if="galleryImages.length > 1" class="pb-0.5 text-xs text-gray-500">Swipe to explore <span aria-hidden="true">→</span></span>
+      </div>
+      <div v-if="galleryLoading" class="home-gallery-track no-scrollbar" aria-label="Loading featured gallery">
+        <div v-for="i in 3" :key="`home-gallery-placeholder-${i}`" class="home-gallery-placeholder"></div>
+      </div>
+      <div v-else-if="galleryImages.length" class="home-gallery-track no-scrollbar" aria-label="Featured image gallery">
+        <div
+          v-for="(image, index) in galleryImages"
+          :key="'home-gallery-' + image.id"
+          class="home-gallery-card"
+          :style="{ '--card-index': index }"
+          role="group"
+          :aria-label="`Gallery image ${index + 1}`"
+        >
+          <div class="home-gallery-image">
+            <img
+              :src="image.image_url"
+              alt=""
+              class="home-gallery-photo"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section v-if="isHomePage" id="latest-products" class="mx-auto max-w-[1500px] px-4 pb-7 sm:px-7 sm:pb-10">
       <div class="mb-4 flex items-center justify-between border-b border-black pb-3 sm:mb-6">
@@ -170,36 +207,6 @@
         />
       </div>
       <p v-else class="py-8 text-sm text-gray-500">No new arrivals yet.</p>
-    </section>
-
-    <section v-if="isHomePage" class="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 sm:py-10">
-      <h2 class="mb-4 border-b border-black pb-3 text-xl font-semibold tracking-tight sm:mb-6 sm:text-2xl">Shop by Category</h2>
-      <div v-if="showcaseLoading" class="category-showcase-grid" aria-label="Loading categories">
-        <div v-for="i in 2" :key="`category-placeholder-${i}`" class="aspect-[4/5] animate-pulse bg-gray-100"></div>
-      </div>
-      <div v-else-if="showcase.length" class="category-showcase-grid">
-        <router-link
-          v-for="entry in showcase"
-          :key="'category-' + entry.category.id"
-          :to="`/category/${entry.category.slug}`"
-          class="category-showcase-card group flex min-w-0 flex-col"
-        >
-          <div class="category-showcase-image relative aspect-[4/5] w-full overflow-hidden bg-gray-100">
-            <img
-              :src="entry.category.image_url || entry.products[0]?.get_thumbnail || entry.products[0]?.get_image || 'https://placehold.co/600x750?text=Category'"
-              :alt="entry.category.name"
-              class="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.035]"
-              loading="lazy"
-              decoding="async"
-            />
-            <span class="category-showcase-shade absolute inset-0" aria-hidden="true"></span>
-          </div>
-          <div class="flex items-center justify-between gap-2 pt-3">
-            <h3 class="truncate text-sm font-medium text-black">{{ entry.category.name }}</h3>
-            <span aria-hidden="true" class="text-base transition-transform group-hover:translate-x-1">→</span>
-          </div>
-        </router-link>
-      </div>
     </section>
 
     <!-- Category and collection browsing -->
@@ -308,8 +315,8 @@ const isLoading = ref(true)
 const categorySlug = ref(route.params.category_slug || '')
 const categoryTitle = ref('New Arrivals')
 const heroSlides = ref([])
-const showcase = ref([])
-const showcaseLoading = ref(true)
+const galleryImages = ref([])
+const galleryLoading = ref(true)
 const mainCategories = ref([])
 const newArrivalsTrack = ref(null)
 const newestProducts = computed(() => [...products.value].sort(
@@ -397,20 +404,20 @@ const fetchHeroSlides = async () => {
   }
 }
 
-const fetchShowcase = async () => {
+const fetchGalleryImages = async () => {
   if (!isHomePage.value) {
-    showcaseLoading.value = false
+    galleryLoading.value = false
     return
   }
-  showcaseLoading.value = true
+  galleryLoading.value = true
   try {
-    const res = await axios.get('/api/v1/category-showcase/')
-    showcase.value = Array.isArray(res.data) ? res.data : []
+    const res = await axios.get('/api/v1/homepage-gallery/')
+    galleryImages.value = Array.isArray(res.data) ? res.data : []
   } catch (e) {
-    console.error('Error loading category showcase:', e)
-    showcase.value = []
+    console.error('Error loading homepage gallery:', e)
+    galleryImages.value = []
   } finally {
-    showcaseLoading.value = false
+    galleryLoading.value = false
   }
 }
 
@@ -483,7 +490,7 @@ const fetchLatestProducts = async () => {
 }
 
 onMounted(async () => {
-  fetchShowcase()
+  fetchGalleryImages()
   await fetchHeroSlides()
   siteStore.fetchHero()
   siteStore.fetchSettings()
@@ -508,7 +515,7 @@ const clearFiltersSilent = () => {
 
 watch(() => route.path, (p) => {
   if (p === '/') {
-    fetchShowcase()
+    fetchGalleryImages()
     fetchMainCategories()
   }
 })
@@ -520,7 +527,20 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .hero-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-height: var(--hero-height, min(88svh, 56rem));
+}
+
+.hero-gallery-has-panel {
+  grid-template-columns: minmax(0, 1.35fr) minmax(17rem, 0.65fr);
+  background: #111827;
+}
+
+.hero-gallery-stage {
+  min-width: 0;
+  min-height: inherit;
+  background: #111827;
 }
 
 .hero-gallery-backdrop {
@@ -552,20 +572,19 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 
-.hero-gallery-shade {
-  z-index: 2;
-  background:
-    linear-gradient(90deg, rgb(0 0 0 / calc(var(--hero-overlay) * 0.76)) 0%, rgb(0 0 0 / calc(var(--hero-overlay) * 0.28)) 55%, transparent 100%),
-    linear-gradient(0deg, rgb(0 0 0 / calc(var(--hero-overlay) * 0.72)) 0%, transparent 62%);
-  pointer-events: none;
-}
-
-.hero-gallery-inner {
+.hero-gallery-panel {
+  display: flex;
+  min-width: 0;
   min-height: inherit;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+  padding: clamp(1.25rem, 3.5vw, 3.5rem);
+  background: #111827;
 }
 
 .hero-gallery-copy {
-  padding: clamp(1rem, 2.5vw, 2rem);
+  padding: 0;
 }
 
 .hero-gallery-copy-card {
@@ -573,6 +592,7 @@ onBeforeUnmount(() => {
   border-radius: 1rem;
   background: rgb(12 12 12 / 25%);
   box-shadow: 0 18px 60px rgb(0 0 0 / 12%);
+  padding: clamp(1rem, 2.5vw, 2rem);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -581,29 +601,176 @@ onBeforeUnmount(() => {
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.32);
 }
 
-.category-showcase-grid {
+.hero-gallery-footer {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: clamp(1rem, 2vw, 1.5rem);
+  gap: 1.25rem;
 }
 
-.category-showcase-card {
-  color: inherit;
-  text-decoration: none;
+.hero-gallery-navigation {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
 }
 
-.category-showcase-card:focus-visible {
-  outline: 2px solid #111;
-  outline-offset: 4px;
+.hero-gallery-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 40%);
+  transition: width 180ms ease, background-color 180ms ease;
 }
 
-.category-showcase-image {
-  isolation: isolate;
+.hero-gallery-dot:hover {
+  background: rgb(255 255 255 / 80%);
 }
 
-.category-showcase-shade {
-  background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 12%) 100%);
+.hero-gallery-dot-active {
+  width: 1.4rem;
+  background: var(--hero-accent, #fff);
+}
+
+.hero-gallery-arrow {
+  display: flex;
+  width: 2.65rem;
+  height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 50%);
+  border-radius: 9999px;
+  color: #fff;
+  font-size: 1.25rem;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.hero-gallery-arrow:hover {
+  border-color: var(--hero-accent, #fff);
+  background: var(--hero-accent, #fff);
+  color: #111;
+}
+
+.category-orb {
+  position: relative;
+  display: flex;
+  width: 5rem;
+  height: 5rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  border: 1px solid rgb(0 0 0 / 14%);
+  border-radius: 50%;
+  background: #f3f3f3;
+  box-shadow: inset -10px -8px 18px rgb(0 0 0 / 12%), 0 8px 14px rgb(0 0 0 / 9%);
+  transform-style: preserve-3d;
+  animation: category-orb-float 5s ease-in-out infinite;
+  transition: transform 350ms ease, box-shadow 350ms ease;
+}
+
+.group:hover .category-orb,
+.group:focus-visible .category-orb {
+  border-color: #111;
+  box-shadow: inset -10px -8px 18px rgb(0 0 0 / 12%), 0 14px 22px rgb(0 0 0 / 16%);
+  transform: perspective(600px) rotateY(-12deg) rotateX(5deg) scale(1.06);
+}
+
+.category-orb::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgb(255 255 255 / 40%), transparent 42%, rgb(0 0 0 / 8%));
+  content: "";
   pointer-events: none;
+}
+
+.category-orb-image {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  object-position: center;
+}
+
+.category-orb-fallback {
+  color: #6b7280;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.home-gallery-section {
+  perspective: 1400px;
+}
+
+.home-gallery-track {
+  display: flex;
+  gap: clamp(1rem, 2.2vw, 2rem);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.75rem 0.15rem 1.25rem;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.25rem;
+  perspective: 1200px;
+}
+
+.home-gallery-card {
+  position: relative;
+  flex: 0 0 clamp(15rem, 29vw, 25rem);
+  min-width: 0;
+  scroll-snap-align: start;
+  transform: perspective(1100px) rotateY(-3deg);
+  transform-style: preserve-3d;
+  transition: transform 450ms cubic-bezier(0.2, 0.75, 0.25, 1), filter 450ms ease;
+  animation: category-card-float 5s ease-in-out infinite;
+  animation-delay: calc(var(--card-index, 0) * -0.5s);
+}
+
+.home-gallery-card:hover {
+  z-index: 1;
+  filter: drop-shadow(0 1.25rem 1rem rgb(0 0 0 / 16%));
+  transform: perspective(1100px) rotateY(0deg) rotateX(2deg) translateY(-0.25rem);
+}
+
+.home-gallery-image {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background: #f3f4f6;
+  isolation: isolate;
+  box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 12%);
+}
+
+.home-gallery-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: translateZ(12px) scale(1.015);
+  transition: transform 700ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.home-gallery-card:hover .home-gallery-photo {
+  transform: translateZ(20px) scale(1.055);
+}
+
+.home-gallery-placeholder {
+  aspect-ratio: 4 / 5;
+  flex: 0 0 clamp(15rem, 29vw, 25rem);
+  background: #f3f4f6;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes category-orb-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+
+@keyframes category-card-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
 }
 
 .hero-gallery-progress {
@@ -619,28 +786,61 @@ onBeforeUnmount(() => {
 
 @media (max-width: 639px) {
   .hero-gallery {
-    min-height: max(34rem, var(--hero-height, 88svh));
+    min-height: 0;
+  }
+
+  .hero-gallery-stage {
+    min-height: max(24rem, 56svh);
+  }
+
+  .hero-gallery-panel {
+    min-height: 0;
+    gap: 1.25rem;
+    padding: 1.25rem 1rem 1.5rem;
   }
 
   .hero-gallery-footer {
-    align-items: center;
+    gap: 1rem;
   }
 
   .hero-gallery-copy {
-    padding: 1rem;
+    max-width: 38rem;
   }
 
-  .category-showcase-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: 1rem;
+  .category-orb {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .home-gallery-card,
+  .home-gallery-placeholder {
+    flex-basis: min(74vw, 20rem);
+  }
+
+  .home-gallery-card {
+    transform: none;
+  }
+
+  .home-gallery-card:hover {
+    transform: translateY(-0.2rem);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-gallery-media,
   .hero-gallery-fill,
-  .hero-gallery-progress span {
+  .hero-gallery-progress span,
+  .category-orb,
+  .home-gallery-card,
+  .home-gallery-photo {
     transition: none;
+    animation: none;
+  }
+
+  .category-orb,
+  .home-gallery-card,
+  .home-gallery-card:hover {
+    transform: none;
   }
 }
 </style>

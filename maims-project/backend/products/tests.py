@@ -25,7 +25,7 @@ from rest_framework.test import APIClient
 from . import facebook
 
 from .models import (
-    Category, CurrencyPrice, CustomerNotificationSettings, HeroSlide, Order, OrderItem, Product,
+    Category, CurrencyPrice, CustomerNotificationSettings, HeroSlide, HomepageGalleryImage, Order, OrderItem, Product,
     ProductMedia, ProductRetentionSettings, Review, SiteSettings, UserProfile,
 )
 from .views import _build_order_items, _CheckoutError, _delivery_fee, _mark_paid_and_reserve, _reserve_stock
@@ -681,6 +681,32 @@ class HomepageMediaAndDeliveryTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data[0]['media_type'], 'video')
         self.assertEqual(response.data[0]['video_url'], 'https://example.com/campaign.mp4')
+
+    def test_homepage_gallery_returns_active_images_in_admin_order(self):
+        HomepageGalleryImage.objects.create(
+            image='uploads/home-gallery/second.jpg',
+            order=2,
+        )
+        HomepageGalleryImage.objects.create(
+            image='uploads/home-gallery/first.jpg',
+            order=1,
+        )
+        HomepageGalleryImage.objects.create(
+            image='uploads/home-gallery/hidden.jpg',
+            order=0,
+            is_active=False,
+        )
+
+        response = self.client.get('/api/v1/homepage-gallery/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [image['image_url'] for image in response.data],
+            [
+                '/media/uploads/home-gallery/first.jpg',
+                '/media/uploads/home-gallery/second.jpg',
+            ],
+        )
 
     def test_product_video_url_is_serialized_as_gallery_video(self):
         category = Category.objects.create(name='Video products', slug='video-products')

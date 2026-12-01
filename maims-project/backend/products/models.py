@@ -114,6 +114,25 @@ class HeroSlide(models.Model):
         super().save(*args, **kwargs)
 
 
+class HomepageGalleryImage(models.Model):
+    """Image-only homepage gallery, managed independently of hero slides."""
+    image = models.ImageField(upload_to='uploads/home-gallery/')
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ('order', 'id')
+        verbose_name = 'homepage gallery image'
+        verbose_name_plural = 'homepage gallery images'
+
+    def __str__(self):
+        state = 'active' if self.is_active else 'hidden'
+        return f"Homepage gallery image #{self.order} ({state})"
+
+    def get_image_url(self):
+        return self.image.url if self.image else ''
+
+
 class HeroBannerSettings(models.Model):
     """Singleton: global controls for the homepage hero gallery.
 

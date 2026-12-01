@@ -42,7 +42,7 @@ from unfold.admin import ModelAdmin as UnfoldModelAdmin
 
 from .models import (
     RESTOCK_LEVEL, Category, Collection, CurrencyPrice, CustomerNotificationSettings,
-    HeroBannerSettings, HeroSlide, Order, OrderItem, ProductRetentionSettings,
+    HeroBannerSettings, HeroSlide, HomepageGalleryImage, Order, OrderItem, ProductRetentionSettings,
     OrderNotification, Product, ProductMedia, Review, SiteSettings, WishlistItem,
 )
 
@@ -1315,6 +1315,37 @@ class HeroSlideAdmin(MaimsModelAdmin):
         return 'No media yet — upload a file or paste an external URL.'
 
 
+class HomepageGalleryImageAdmin(MaimsModelAdmin):
+    list_display = ('thumb', 'order', 'is_active')
+    list_display_links = ('thumb',)
+    list_editable = ('order', 'is_active')
+    list_filter = ('is_active',)
+    ordering = ('order', 'id')
+    readonly_fields = ('image_preview',)
+    fieldsets = (
+        ('Image', {
+            'fields': ('image', 'image_preview'),
+            'description': 'Upload an image for the separate homepage gallery.'}),
+        ('Position', {
+            'fields': ('order', 'is_active'),
+            'description': 'Order 1 shows first. Untick active to hide an image without deleting it.'}),
+    )
+
+    @admin.display(description='')
+    def thumb(self, obj):
+        return thumbnail(obj.get_image_url(), width=96, height=64)
+
+    @admin.display(description='Preview')
+    def image_preview(self, obj):
+        url = obj.get_image_url()
+        if url:
+            return format_html(
+                '<img src="{}" style="max-width:520px;max-height:320px;object-fit:contain;" />',
+                url,
+            )
+        return 'No image uploaded yet.'
+
+
 class SiteSettingsAdminForm(forms.ModelForm):
     class Meta:
         model = SiteSettings
@@ -1488,6 +1519,7 @@ maims_admin.register(Product, ProductAdmin)
 maims_admin.register(Category, CategoryAdmin)
 maims_admin.register(Collection, CollectionAdmin)
 maims_admin.register(HeroSlide, HeroSlideAdmin)
+maims_admin.register(HomepageGalleryImage, HomepageGalleryImageAdmin)
 maims_admin.register(SiteSettings, SiteSettingsAdmin)
 maims_admin.register(CustomerNotificationSettings, CustomerNotificationSettingsAdmin)
 maims_admin.register(ProductRetentionSettings, ProductRetentionSettingsAdmin)
