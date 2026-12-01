@@ -1706,7 +1706,7 @@ class HeroBannerSettingsAdmin(MaimsModelAdmin):
     fieldsets = (
         ('Show / hide', {
             'fields': ('hero_enabled', 'show_hero_copy', 'hero_eyebrow', 'show_slide_navigation', 'show_progress_bar', 'autoplay'),
-            'description': 'Control whether slide text appears, the intro label, navigation, progress and autoplay. Slide text is on by default and can be turned off here. Untick <b>hero enabled</b> to hide the entire banner.'}),
+            'description': 'Control whether slide text appears, the intro label, navigation, progress and autoplay. Slide text is off by default and can be enabled here. Untick <b>hero enabled</b> to hide the entire banner.'}),
         ('Layout', {
             'fields': ('height_preset', 'overlay_strength', 'kenburns_intensity'),
             'description': '<b>Height</b> fills more of the viewport. <b>Overlay</b> is the dark layer over the slide image, 0-95 — higher makes the text more readable but hides more of the photo. <b>Ken burns</b> is how much each slide zooms in during its rotation, 0-40.'}),

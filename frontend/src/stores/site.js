@@ -91,7 +91,7 @@ export const useSiteStore = defineStore('site', {
     heroEyebrow: (s) => s.hero?.hero_eyebrow ?? 'Curated for you',
     heroShowNavigation: (s) => s.hero?.show_slide_navigation !== false,
     heroShowProgress: (s) => s.hero?.show_progress_bar !== false,
-    heroShowCopy: (s) => s.hero?.show_hero_copy !== false,
+    heroShowCopy: (s) => s.hero?.show_hero_copy === true,
     heroHeight: (s) => s.hero?.height_preset || 'tall',
     heroOverlay: (s) => Number.isFinite(Number(s.hero?.overlay_strength)) ? Number(s.hero.overlay_strength) : 45,
     heroKenburns: (s) => Number.isFinite(Number(s.hero?.kenburns_intensity)) ? Number(s.hero.kenburns_intensity) : 12,

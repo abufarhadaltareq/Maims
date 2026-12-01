@@ -142,7 +142,7 @@ class HeroBannerSettings(models.Model):
         help_text="Show numbered slide selectors and previous/next controls.",
     )
     show_hero_copy = models.BooleanField(
-        default=True,
+        default=False,
         verbose_name="Show hero text",
         help_text="Show slide headings, badges, descriptions and call-to-action links over the images.",
     )

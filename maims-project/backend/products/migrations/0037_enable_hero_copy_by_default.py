@@ -1,11 +1,19 @@
 from django.db import migrations, models
 
 
-def enable_existing_hero_copy(apps, schema_editor):
+def set_existing_hero_copy(apps, schema_editor, enabled):
     settings_model = apps.get_model('products', 'HeroBannerSettings')
     settings_model.objects.using(schema_editor.connection.alias).filter(
-        show_hero_copy=False,
-    ).update(show_hero_copy=True)
+        show_hero_copy=not enabled,
+    ).update(show_hero_copy=enabled)
+
+
+def disable_existing_hero_copy(apps, schema_editor):
+    set_existing_hero_copy(apps, schema_editor, False)
+
+
+def enable_existing_hero_copy(apps, schema_editor):
+    set_existing_hero_copy(apps, schema_editor, True)
 
 
 class Migration(migrations.Migration):
@@ -19,10 +27,10 @@ class Migration(migrations.Migration):
             model_name='herobannersettings',
             name='show_hero_copy',
             field=models.BooleanField(
-                default=True,
+                default=False,
                 help_text='Show slide headings, badges, descriptions and call-to-action links over the images.',
                 verbose_name='Show hero text',
             ),
         ),
-        migrations.RunPython(enable_existing_hero_copy, migrations.RunPython.noop),
+        migrations.RunPython(disable_existing_hero_copy, enable_existing_hero_copy),
     ]
