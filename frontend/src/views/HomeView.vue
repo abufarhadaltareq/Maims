@@ -7,13 +7,10 @@
       class="hero-gallery relative isolate w-full overflow-hidden bg-transparent text-white"
       :style="{
         '--hero-accent': siteStore.heroAccent,
-        '--hero-height': siteStore.heroHeight === 'full'
-          ? 'calc(100svh - var(--header-height, 72px))'
-          : siteStore.heroHeight === 'medium'
-            ? 'min(78svh, 49rem)'
-            : 'min(88svh, 56rem)',
+        '--hero-height': 'calc(100svh - var(--header-height, 72px))',
       }"
       aria-label="Featured collections"
+      aria-roledescription="carousel"
     >
       <div class="hero-gallery-stage relative isolate overflow-hidden">
         <div class="hero-gallery-backdrop absolute inset-0" aria-hidden="true">
@@ -24,6 +21,7 @@
               alt=""
               class="hero-gallery-fill absolute inset-0 h-full w-full object-cover"
               :class="{ 'hero-gallery-fill-active': index === currentSlide }"
+              :aria-hidden="index !== currentSlide"
               decoding="async"
             />
             <video
@@ -32,6 +30,7 @@
               :poster="slide.image_url || undefined"
               class="hero-gallery-media absolute inset-0 h-full w-full object-contain"
               :class="{ 'hero-gallery-media-active': index === currentSlide }"
+              :aria-hidden="index !== currentSlide"
               :autoplay="index === currentSlide"
               muted loop playsinline preload="metadata"
               :aria-label="slide.title || `Hero video ${index + 1}`"
@@ -42,12 +41,24 @@
               :alt="slide.title || `Hero image ${index + 1}`"
               class="hero-gallery-media absolute inset-0 h-full w-full object-contain"
               :class="{ 'hero-gallery-media-active': index === currentSlide }"
+              :aria-hidden="index !== currentSlide"
               decoding="async"
             />
           </template>
         </div>
       </div>
-
+      <div v-if="heroSlides.length > 1" class="hero-gallery-dots" role="group" aria-label="Choose hero image">
+        <button
+          v-for="(slide, index) in heroSlides"
+          :key="`hero-dot-${slide.id || index}`"
+          type="button"
+          class="hero-gallery-dot"
+          :class="{ 'hero-gallery-dot-active': index === currentSlide }"
+          :aria-label="`Show slide ${index + 1} of ${heroSlides.length}`"
+          :aria-pressed="index === currentSlide"
+          @click="currentSlide = index"
+        ></button>
+      </div>
     </section>
 
     <nav
@@ -513,9 +524,12 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .hero-gallery {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  min-height: var(--hero-height, min(88svh, 56rem));
+  height: var(--hero-height, calc(100svh - var(--header-height, 72px)));
+  min-height: min(28rem, var(--hero-height, calc(100svh - var(--header-height, 72px))));
+  background: #d7d0c4;
 }
 
 .hero-gallery-has-panel {
@@ -525,14 +539,15 @@ onBeforeUnmount(() => {
 
 .hero-gallery-stage {
   min-width: 0;
-  min-height: inherit;
-  background: #111827;
+  min-height: 0;
+  height: 100%;
+  background: #d7d0c4;
 }
 
 .hero-gallery-backdrop {
   z-index: 0;
   overflow: hidden;
-  background: #111827;
+  background: #d7d0c4;
 }
 
 .hero-gallery-fill {
@@ -556,6 +571,41 @@ onBeforeUnmount(() => {
 
 .hero-gallery-media-active {
   opacity: 1;
+}
+
+.hero-gallery-dots {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: clamp(0.9rem, 2.5svh, 1.5rem);
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.55rem;
+  pointer-events: none;
+}
+
+.hero-gallery-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 90%);
+  border-radius: 999px;
+  background: rgb(43 36 29 / 42%);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 35%);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: width 250ms ease, background-color 250ms ease, transform 250ms ease;
+}
+
+.hero-gallery-dot:hover {
+  transform: scale(1.2);
+}
+
+.hero-gallery-dot-active {
+  width: 1.25rem;
+  background: #d7bc83;
 }
 
 .main-category-slider {
@@ -632,10 +682,10 @@ onBeforeUnmount(() => {
   display: block;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border: 1px solid rgb(0 0 0 / 8%);
-  border-radius: 0.2rem;
-  background: #f3f4f6;
-  box-shadow: 0 0.7rem 1.4rem rgb(0 0 0 / 12%);
+  border: 1px solid rgb(118 90 44 / 18%);
+  border-radius: 0.8rem;
+  background: #f3ece0;
+  box-shadow: 0 0.7rem 1.4rem rgb(66 48 26 / 14%);
   transform: translateZ(0);
 }
 
@@ -675,7 +725,7 @@ onBeforeUnmount(() => {
 
 .main-category-name {
   overflow: hidden;
-  color: #111;
+  color: #2b241d;
   font-size: 0.75rem;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -692,15 +742,39 @@ onBeforeUnmount(() => {
 .category-showcase-card {
   color: inherit;
   text-decoration: none;
+  transform: perspective(1200px) translateZ(0);
+  transform-style: preserve-3d;
+  transition: transform 350ms cubic-bezier(0.2, 0.75, 0.25, 1), filter 350ms ease;
+}
+
+.category-showcase-card:hover,
+.category-showcase-card:focus-visible {
+  z-index: 1;
+  filter: drop-shadow(0 1rem 0.8rem rgb(66 48 26 / 17%));
+  transform: perspective(1200px) rotateX(2deg) translateY(-0.25rem);
 }
 
 .category-showcase-card:focus-visible {
-  outline: 2px solid #111;
+  outline: 2px solid #a88958;
   outline-offset: 4px;
 }
 
 .category-showcase-image {
   isolation: isolate;
+  border: 1px solid rgb(118 90 44 / 16%);
+  border-radius: 0.8rem;
+  box-shadow: 0 0.8rem 1.6rem rgb(66 48 26 / 12%);
+  transform-style: preserve-3d;
+}
+
+.category-showcase-image img {
+  transform: translateZ(0);
+  transition: transform 650ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.category-showcase-card:hover .category-showcase-image img,
+.category-showcase-card:focus-visible .category-showcase-image img {
+  transform: translateZ(10px) scale(1.055);
 }
 
 .category-showcase-shade {
@@ -745,8 +819,9 @@ onBeforeUnmount(() => {
   position: relative;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: 0.25rem;
-  background: #f3f4f6;
+  border: 1px solid rgb(118 90 44 / 16%);
+  border-radius: 0.8rem;
+  background: #f3ece0;
   isolation: isolate;
   box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 12%);
 }
@@ -769,7 +844,8 @@ onBeforeUnmount(() => {
 .home-gallery-placeholder {
   aspect-ratio: 4 / 5;
   flex: 0 0 clamp(15rem, 29vw, 25rem);
-  background: #f3f4f6;
+  border-radius: 0.8rem;
+  background: #f3ece0;
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
@@ -780,11 +856,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 639px) {
   .hero-gallery {
-    min-height: 0;
-  }
-
-  .hero-gallery-stage {
-    min-height: max(27rem, 68svh);
+    min-height: min(24rem, var(--hero-height, calc(100svh - var(--header-height, 72px))));
   }
 
   .main-category-card {
@@ -811,6 +883,10 @@ onBeforeUnmount(() => {
     gap: 1rem;
   }
 
+  .hero-gallery-dots {
+    bottom: 0.85rem;
+  }
+
   .home-gallery-card {
     transform: none;
   }
@@ -823,8 +899,11 @@ onBeforeUnmount(() => {
 @media (prefers-reduced-motion: reduce) {
   .hero-gallery-media,
   .hero-gallery-fill,
+  .hero-gallery-dot,
   .main-category-card,
   .main-category-image,
+  .category-showcase-card,
+  .category-showcase-image img,
   .home-gallery-card,
   .home-gallery-photo {
     transition: none;
@@ -837,6 +916,13 @@ onBeforeUnmount(() => {
   .home-gallery-card,
   .home-gallery-card:hover {
     transform: none;
+  }
+
+  .category-showcase-card,
+  .category-showcase-card:hover,
+  .category-showcase-card:focus-visible {
+    transform: none;
+    filter: none;
   }
 }
 </style>

@@ -3,8 +3,8 @@
     <!-- Header Block -->
     <header
       ref="headerRef"
-      class="sticky top-0 z-50 border-b border-black/10 text-gray-900 backdrop-blur-xl transition-colors duration-300"
-      :class="isPageScrolled ? 'bg-white/55' : 'bg-white/95'"
+      class="sticky top-0 z-50 border-b border-[#e6ddd0]/80 text-gray-900 shadow-[0_8px_24px_-22px_rgba(43,36,29,0.5)] backdrop-blur-xl transition-[background-color,box-shadow] duration-300"
+      :class="isPageScrolled ? 'bg-white/65' : 'bg-white/95'"
     >
       <!-- Scrolling admin ticker: Admin → Store settings → Top scrolling messages.
            One message per line, loops seamlessly; hidden when disabled or empty. -->
@@ -18,63 +18,31 @@
           </span>
         </div>
       </div>
-      <div class="relative mx-auto flex h-16 max-w-[1600px] items-center justify-between px-2 sm:h-20 sm:px-6 md:h-24">
-        <div class="flex min-w-0 items-center gap-1 sm:gap-2">
+      <div class="relative mx-auto flex h-16 max-w-[1600px] items-center justify-between px-2 sm:h-[4.5rem] sm:px-4 md:h-20 md:px-6">
+        <div class="flex min-w-0 items-center">
           <button
             @click.stop="toggleCategoryMenu"
             @mouseenter="openCategoryMenuOnHover"
             @mouseleave="scheduleCategoryMenuClose"
-            class="flex h-11 w-11 shrink-0 items-center justify-center border border-black/15 text-black transition-colors hover:bg-black hover:text-white focus-visible:bg-black focus-visible:text-white sm:h-10 sm:w-10"
+            class="header-icon-button flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e6ddd0] bg-[#fbf8f2] text-[#342c24] transition-colors hover:border-[#cbb58e] hover:bg-[#f3ece0] hover:text-[#765a2c] focus-visible:bg-[#f3ece0] focus-visible:text-[#765a2c]"
             :aria-expanded="isCatMenuOpen"
             aria-label="Open category menu"
             aria-controls="category-menu"
           >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-              </svg>
-          </button>
-          <router-link
-            to="/search"
-            class="flex h-9 w-9 shrink-0 items-center justify-center border border-transparent transition-colors hover:border-black/15 sm:h-10 sm:w-10"
-            aria-label="Search products"
-          >
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="m21 21-4.35-4.35M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"></path>
+            <svg class="icon-motion h-[18px] w-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
             </svg>
-          </router-link>
-
-          <div class="relative shrink-0 select-none">
-            <button
-              @click.stop="isCurrencyOpen = !isCurrencyOpen"
-              class="flex h-9 items-center gap-0.5 border border-transparent px-1 transition-colors hover:border-black/15 sm:h-10 sm:px-2"
-              :aria-label="`Change currency, currently ${cartStore.currentCurrency}`"
-              :aria-expanded="isCurrencyOpen"
-            >
-              <span class="text-xs leading-none sm:text-sm">{{ countryFlag }}</span>
-            </button>
-            <div v-if="isCurrencyOpen" class="absolute left-0 z-50 mt-2 w-40 border border-black/15 bg-white py-1 text-gray-900 shadow-xl">
-              <p class="border-b border-black/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-500">Currency</p>
-              <button
-                v-for="c in currencies"
-                :key="c.code"
-                @click.stop="setCurrency(c.code)"
-                class="flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100"
-              >
-                <span>{{ currencyFlag(c) }} {{ c.code }} ({{ c.symbol }})</span>
-                <span v-if="c.code === cartStore.currentCurrency" class="font-bold">✓</span>
-              </button>
-            </div>
-          </div>
+          </button>
         </div>
 
-        <router-link to="/" aria-label="Maims — go to homepage" class="absolute left-1/2 flex -translate-x-1/2 items-center justify-center">
+        <router-link to="/" aria-label="Maims — go to homepage" class="brand-mark-link absolute left-1/2 flex -translate-x-1/2 items-center justify-center">
           <img
             v-if="site.logoUrl"
             :src="site.logoUrl"
             :alt="site.storeName + ' logo'"
-            class="block h-[60px] w-[min(10rem,calc(100vw-220px))] object-contain sm:h-[76px] sm:w-auto sm:max-w-[21rem] md:h-[86px] md:max-w-[25rem]"
+            class="brand-mark-image block h-12 w-[min(13rem,calc(100vw-15.5rem))] object-contain sm:h-[60px] sm:w-[min(24rem,calc(100vw-22rem))] md:h-[72px] md:w-[min(28rem,calc(100vw-22rem))]"
           />
-          <svg v-else class="block h-[58px] w-[58px] sm:h-[72px] sm:w-[72px] md:h-[82px] md:w-[82px]" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <svg v-else class="brand-mark-image block h-12 w-12 sm:h-[60px] sm:w-[60px] md:h-[72px] md:w-[72px]" viewBox="0 0 40 40" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="maimsLogoGradMobile" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stop-color="#111111" />
@@ -85,9 +53,9 @@
             <path d="M13 27.5V12.5L20 22.5L27 12.5V27.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </router-link>
-        <div class="flex shrink-0 items-center justify-end gap-0 sm:gap-2">
-          <router-link to="/wishlist" class="relative flex h-8 w-8 items-center justify-center sm:h-10 sm:w-10 border border-transparent hover:border-black/15 transition-colors" aria-label="Wishlist">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="flex shrink-0 items-center justify-end gap-0.5 sm:gap-1">
+          <router-link to="/wishlist" class="header-icon-button relative flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-[#342c24] transition-colors hover:border-[#e6ddd0] hover:bg-[#fbf8f2] hover:text-[#765a2c] sm:h-10 sm:w-10" aria-label="Wishlist">
+            <svg class="icon-motion h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.3 4.3 0 0 1 12 6.9a4.3 4.3 0 0 1 8.8 1.9Z"></path>
             </svg>
             <span v-if="wishlistStore.count" class="absolute -top-0.5 -right-0.5 bg-black text-white text-[9px] min-w-4 h-4 px-1 flex items-center justify-center font-semibold">
@@ -95,8 +63,8 @@
             </span>
           </router-link>
 
-          <router-link to="/cart" class="relative flex h-8 w-8 items-center justify-center sm:h-10 sm:w-10 border border-transparent hover:border-black/15 transition-colors" aria-label="View cart">
-            <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <router-link to="/cart" class="header-icon-button relative flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-[#342c24] transition-colors hover:border-[#e6ddd0] hover:bg-[#fbf8f2] hover:text-[#765a2c] sm:h-10 sm:w-10" aria-label="View cart">
+            <svg class="icon-motion h-5 w-5 md:h-6 md:w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
               <path d="M3 6h18" stroke-width="2" stroke-linecap="round"></path>
               <path d="M16 10a4 4 0 0 1-8 0" stroke-width="2" stroke-linecap="round"></path>
@@ -108,8 +76,8 @@
 
           <!-- Account menu -->
           <div class="relative">
-            <button @click.stop="isAccountOpen = !isAccountOpen" class="flex h-8 w-8 items-center justify-center sm:h-10 sm:w-10 border border-transparent hover:border-black/15 transition-colors" aria-label="Account menu" :aria-expanded="isAccountOpen">
-              <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <button @click.stop="isAccountOpen = !isAccountOpen" class="header-icon-button flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-[#342c24] transition-colors hover:border-[#e6ddd0] hover:bg-[#fbf8f2] hover:text-[#765a2c] sm:h-10 sm:w-10" aria-label="Account menu" :aria-expanded="isAccountOpen">
+              <svg class="icon-motion h-5 w-5 md:h-6 md:w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
               </svg>
             </button>
@@ -139,9 +107,53 @@
       @mouseleave="scheduleCategoryMenuClose"
     >
       <aside id="category-menu" class="flex h-full w-[min(88vw,24rem)] flex-col overflow-y-auto border-r border-black/10 bg-white/95 px-4 py-5 text-gray-900 shadow-2xl backdrop-blur-2xl sm:w-[min(75vw,28rem)] sm:px-7 lg:w-[min(34vw,30rem)]" aria-label="Shop categories">
+        <form @submit.prevent="submitSidebarSearch" class="mb-5">
+          <label for="sidebar-product-search" class="sr-only">Search products</label>
+          <div class="flex items-center rounded-xl border border-[#d9cdbb] bg-[#f3ece0] px-3 shadow-inner transition focus-within:border-[#a88958] focus-within:ring-2 focus-within:ring-[#a88958]/20">
+            <svg class="icon-motion h-5 w-5 shrink-0 text-[#765a2c]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m21 21-4.35-4.35M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"></path>
+            </svg>
+            <input
+              id="sidebar-product-search"
+              v-model="sidebarSearchQuery"
+              type="search"
+              placeholder="Search products"
+              class="h-12 min-w-0 flex-1 bg-transparent px-3 text-sm text-gray-900 outline-none placeholder:text-gray-500"
+            />
+            <button type="submit" class="rounded-lg bg-[#2b241d] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#765a2c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a88958]">
+              Search
+            </button>
+          </div>
+        </form>
         <div class="flex items-center justify-between border-b border-black/10 pb-3">
           <h2 class="font-semibold uppercase tracking-[0.16em] text-sm">Shop</h2>
-          <button class="flex h-11 w-11 items-center justify-center border border-black/15 text-xl transition-colors hover:bg-black hover:text-white focus-visible:bg-black focus-visible:text-white" @click="closeCategoryMenu" aria-label="Close category menu">×</button>
+          <div ref="currencyPickerRef" class="relative select-none">
+            <button
+              @click.stop="isCurrencyOpen = !isCurrencyOpen"
+              class="flex min-h-10 items-center gap-2 rounded-full border border-[#d9cdbb] bg-[#fbf8f2] px-3 text-xs font-semibold text-[#51463b] transition hover:border-[#a88958] hover:bg-[#f3ece0]"
+              :aria-label="`Change currency, currently ${cartStore.currentCurrency}`"
+              :aria-expanded="isCurrencyOpen"
+            >
+              <span class="text-base leading-none">{{ countryFlag }}</span>
+              <span>{{ cartStore.currentCurrency }}</span>
+              <svg class="icon-motion h-3.5 w-3.5" :class="isCurrencyOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6"></path>
+              </svg>
+            </button>
+            <div v-if="isCurrencyOpen" class="absolute right-0 top-full z-[70] mt-2 w-48 rounded-xl border border-black/10 bg-white py-1.5 text-gray-900 shadow-xl">
+              <p class="border-b border-black/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-500">Currency</p>
+              <button
+                v-for="c in currencies"
+                :key="c.code"
+                @click.stop="setCurrency(c.code)"
+                class="flex min-h-11 w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors hover:bg-[#f3ece0] focus-visible:bg-[#f3ece0]"
+              >
+                <span>{{ currencyFlag(c) }} {{ c.code }} ({{ c.symbol }})</span>
+                <span v-if="c.code === cartStore.currentCurrency" class="font-bold text-[#765a2c]" aria-hidden="true">✓</span>
+              </button>
+            </div>
+          </div>
+          <button class="flex h-11 w-11 items-center justify-center rounded-full border border-black/15 text-xl transition-colors hover:bg-black hover:text-white focus-visible:bg-black focus-visible:text-white" @click="closeCategoryMenu" aria-label="Close category menu">×</button>
         </div>
         <nav class="flex-1 py-3">
         <router-link to="/all-products" class="block rounded-md border-b border-black/10 px-3 py-3 text-sm font-medium transition-colors hover:bg-black/5 focus-visible:bg-black/5 active:bg-black/10" @click="closeCategoryMenu">All Products</router-link>
@@ -374,7 +386,9 @@ const isCatMenuOpen = ref(false)
 const isPageScrolled = ref(false)
 const navCats = ref([])
 const headerRef = ref(null)
+const currencyPickerRef = ref(null)
 const headerHeight = ref(72)
+const sidebarSearchQuery = ref('')
 const newsletterEmail = ref('')
 const newsletterDone = ref(false)
 const newsletterError = ref('')
@@ -465,7 +479,7 @@ const updatePageScroll = () => {
   isPageScrolled.value = window.scrollY > 24
 }
 const onDocumentClick = (event) => {
-  if (!headerRef.value?.contains(event.target)) {
+  if (!headerRef.value?.contains(event.target) && !currencyPickerRef.value?.contains(event.target)) {
     isCurrencyOpen.value = false
     isAccountOpen.value = false
   }
@@ -497,6 +511,12 @@ watch(() => route.path, () => {
 const setCurrency = (curr) => {
   cartStore.setCurrency(curr)
   isCurrencyOpen.value = false
+}
+
+const submitSidebarSearch = () => {
+  const query = sidebarSearchQuery.value.trim()
+  isCatMenuOpen.value = false
+  router.push({ path: '/search', query: query ? { q: query } : {} })
 }
 
 const logout = async () => {

@@ -1,36 +1,67 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   Maims — monochrome storefront theme (Tailwind v4)
+   Maims — warm ivory, charcoal and antique-brass storefront theme (Tailwind v4)
    ============================================================================ */
 @theme {
-  /* Core monochrome tokens */
-  --color-brand-primary: #111111;
-  --color-brand-accent: #111111;
-  --color-brand-muted: #f5f5f5;
-  --color-brand-text: #262626;
+  --color-brand-primary: #2b241d;
+  --color-brand-accent: #765a2c;
+  --color-brand-muted: #f3ece0;
+  --color-brand-text: #342c24;
 
   /* Brand color (customizable from Admin → Site settings → Brand) */
-  --color-brand: #111111;
-  --color-content: #171717;
-  --color-content-secondary: #666666;
-  --color-heading: #111111;
+  --color-brand: #3c3024;
+  --color-content: #352b21;
+  --color-content-secondary: #756858;
+  --color-heading: #2b241d;
+
+  --color-black: #241e19;
+  --color-white: #fffdf9;
+  --color-gray-50: #faf7f1;
+  --color-gray-100: #f2ede4;
+  --color-gray-200: #e6ddd0;
+  --color-gray-300: #d2c5b4;
+  --color-gray-400: #aa9b89;
+  --color-gray-500: #817466;
+  --color-gray-600: #695c4f;
+  --color-gray-700: #51463b;
+  --color-gray-800: #392f26;
+  --color-gray-900: #2b241d;
+  --color-slate-50: #faf7f1;
+  --color-slate-100: #f2ede4;
+  --color-slate-200: #e6ddd0;
+  --color-slate-300: #d2c5b4;
+  --color-slate-400: #aa9b89;
+  --color-slate-500: #817466;
+  --color-slate-600: #695c4f;
+  --color-slate-700: #51463b;
+  --color-slate-800: #392f26;
+  --color-slate-900: #2b241d;
+  --color-slate-950: #211b16;
+  --color-amber-400: #b08a4a;
+  --color-amber-500: #96713a;
 
   --font-brand: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
-/* Monochrome accents for existing shared utilities. */
+/* Shared color, elevation and 3D motion tokens. */
 :root {
-  --grad-from: #111111;
-  --grad-via: #222222;
-  --grad-to: #333333;
-  --grad-angle: 110deg;
-  --brand-glow: 0 8px 24px -12px rgba(0, 0, 0, 0.2);
+  --color-canvas: #fffdf9;
+  --color-surface: #fbf8f2;
+  --color-surface-raised: #fffefa;
+  --color-brass: #a88958;
+  --color-brass-deep: #765a2c;
+  --color-ink: #2b241d;
+  --grad-from: #806236;
+  --grad-via: #a88958;
+  --grad-to: #5b4426;
+  --grad-angle: 115deg;
+  --brand-glow: 0 14px 34px -18px rgba(92, 67, 33, 0.38);
 }
 
 /* Custom utilities (Tailwind v4) — @utility so variants (hover:, group-hover:) work. */
 
-/* Monochrome bar and button accent. */
+/* Warm metallic accent for shared bars and buttons. */
 @utility bg-gradient-brand {
   background-image: linear-gradient(var(--grad-angle), var(--grad-from), var(--grad-via) 50%, var(--grad-to));
 }
@@ -71,26 +102,91 @@
     inset 0 1px 0 color-mix(in srgb, #ffffff 30%, transparent);
 }
 
-/* Product card hover — subtle lift, no heavy shadows. */
+/* Raised product surface with restrained 3D interaction. */
 .product-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  border-radius: 0 !important;
-  box-shadow: none;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #e8dfd2;
+  border-radius: 1rem;
+  background: var(--color-surface-raised);
+  box-shadow: 0 8px 22px -18px rgba(66, 48, 26, 0.45);
+  transform: perspective(1200px) translateZ(0);
+  transform-style: preserve-3d;
+  transition: transform 350ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 350ms ease, border-color 350ms ease;
 }
 .product-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.3);
+  transform: perspective(1200px) translateY(-5px) rotateX(1deg);
+  border-color: #cbb58e;
+  box-shadow: 0 22px 42px -24px rgba(66, 48, 26, 0.5);
+}
+.product-card > a:first-child {
+  perspective: 1000px;
+  transform: translateZ(0);
+  transform-style: preserve-3d;
+}
+.product-card > a:first-child img {
+  transform: translateZ(8px);
+  transition: transform 650ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.product-card:hover > a:first-child img {
+  transform: translateZ(14px) scale(1.045);
+}
+
+@keyframes brand-mark-drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.brand-mark-link {
+  transition: transform 280ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.brand-mark-link:hover,
+.brand-mark-link:focus-visible {
+  transform: translateX(-50%) scale(1.035);
+}
+.brand-mark-image {
+  transform-origin: center;
+  animation: brand-mark-drift 6s ease-in-out infinite;
+  transition: filter 280ms ease;
+}
+.brand-mark-link:hover .brand-mark-image,
+.brand-mark-link:focus-visible .brand-mark-image {
+  filter: drop-shadow(0 5px 8px rgba(118, 90, 44, 0.22));
+}
+
+/* Give inline navigation and action icons a consistent, restrained response. */
+a > svg,
+button > svg {
+  transform-origin: center;
+  transition: transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+a:hover > svg,
+a:focus-visible > svg,
+button:hover > svg,
+button:focus-visible > svg {
+  transform: translateY(-1px) scale(1.06);
+}
+button:active > svg,
+a:active > svg {
+  transform: scale(0.94);
 }
 
 .site-footer a {
-  color: #e5e7eb;
+  color: #f1e9dd;
 }
 .site-footer a:hover {
-  color: #ffffff;
+  color: #d7bc83;
 }
 .site-footer .text-slate-500,
 .site-footer .text-slate-400 {
-  color: #cbd5e1;
+  color: #d2c5b4;
+}
+.site-footer {
+  background:
+    radial-gradient(ellipse at 18% 0, rgba(168, 137, 88, 0.14), transparent 34rem),
+    linear-gradient(135deg, #211b16, #34291e 58%, #241d17);
+  box-shadow: 0 -18px 48px -42px rgba(72, 49, 21, 0.6);
 }
 
 /* Global base styles — keep the page light and readable.
@@ -122,7 +218,8 @@
 
   /* Focus visible for keyboard users. */
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-black;
+    outline: 2px solid #a88958;
+    outline-offset: 3px;
   }
 }
 
@@ -135,11 +232,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d2c5b4;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #aa9b89;
 }
 
 /* Utility: hide scrollbar but keep scroll. */
@@ -278,6 +375,24 @@
 @media (prefers-reduced-motion: reduce) {
   .reveal-init { opacity: 1; transform: none; transition: none; }
   .ticker-track { animation: none !important; }
+  .brand-mark-image { animation: none; transition: none; }
+  .brand-mark-link,
+  a > svg,
+  button > svg { transition: none; }
+  .brand-mark-link:hover,
+  .brand-mark-link:focus-visible,
+  a:hover > svg,
+  a:focus-visible > svg,
+  button:hover > svg,
+  button:focus-visible > svg,
+  button:active > svg,
+  a:active > svg { transform: none; }
+  .product-card,
+  .product-card:hover,
+  .product-card > a:first-child img {
+    transform: none;
+    transition: none;
+  }
   .animate-kenburns, .animate-fade-up, .animate-hero-progress,
   .animate-hero-glow, .animate-media-switch, .animate-bounce,
   .animate-slide-left, .animate-slide-right, .animate-floaty,

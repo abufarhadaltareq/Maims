@@ -1,188 +1,101 @@
-# Maims E-Commerce Platform
+# Maims application guide
 
-A modern, full-stack e-commerce application built with Vue 3 + Vite frontend and Django REST Framework backend with Stripe payments integration.
+Maims is a full-stack storefront. The Vue application renders the shop, Django
+provides the API and Admin, and PostgreSQL stores application data.
 
-## Features
+## How a request moves through the application
 
-- 🛍️ Product catalog with categories, sizes, and stock availability
-- 🎨 Beautiful UI with 3D effects and animations
-- 💳 Secure Stripe payment integration
-- 📱 Fully responsive mobile design
-- 🔐 User authentication and profiles
-- 📦 Order tracking and history
-- 🏪 Admin panel for product & category management
-- 🖼️ Multiple product images and media support
+1. A page URL is matched by Vue Router in `frontend/src/router/index.js`.
+2. The selected view and reusable UI components render the storefront. Pinia
+   stores hold shared client state; Axios sends API requests.
+3. In local development, Vite proxies `/api/v1` and `/media` to Django at
+   `http://127.0.0.1:8000`. In a deployed frontend, `VITE_API_URL` sets the API
+   base URL when the frontend is built.
+4. Django routes `/api/v1/` to the products app. Its views validate requests,
+   serializers shape responses, and models read or update PostgreSQL.
+5. Uploaded product and gallery media is served from the configured media
+   storage. Store content and settings are managed through Django Admin at
+   `/admin/`.
 
-## Project Structure
+## Project map
 
-```
-├── frontend/                 # Vue 3 + Vite frontend
-│   ├── src/
-│   │   ├── components/      # Reusable Vue components
-│   │   ├── views/           # Page views (Home, Product, Cart, Checkout, etc.)
-│   │   ├── router/          # Vue Router configuration
-│   │   ├── stores/          # Pinia store (cart state)
-│   │   ├── assets/          # Images and styles
-│   │   └── App.vue          # Main app component
-│   └── package.json         # Frontend dependencies
-│
-└── maims-project/
-    └── backend/             # Django REST Framework backend
-        ├── core/            # Django project settings
-        ├── products/        # Products, orders, categories app
-        ├── manage.py        # Django management script
-        └── .env             # Local config (PostgreSQL, Stripe, …)
-```
+| Location | Responsibility |
+| --- | --- |
+| `frontend/src/main.js` | Creates the Vue app, installs Pinia and the router, configures Axios. |
+| `frontend/src/router/` | Storefront routes and lazy-loaded page views. |
+| `frontend/src/views/` | Homepage, product, account, cart, and checkout pages. |
+| `frontend/src/components/` | Reusable storefront interface elements. |
+| `frontend/src/stores/` | Shared authentication, cart, currency, site, and wishlist state. |
+| `frontend/src/assets/` | Styles and frontend media. |
+| `frontend/vite.config.js` | Local development server and API/media proxies. |
+| `maims-project/backend/core/` | Django settings, root URL routes, health endpoints, and WSGI/ASGI entry points. |
+| `maims-project/backend/products/` | Store models, Admin, API views, serializers, and application URLs. |
+| `maims-project/backend/products/migrations/` | Ordered database schema history. Keep migrations: deployed databases depend on them. |
+| `maims-project/backend/products/management/commands/` | Scheduled and manual maintenance/sync commands. |
+| `scripts/` | Local development/database helpers and the SQLite-to-PostgreSQL migration tool. |
+| `docker-compose.yml` | Local PostgreSQL, Django, and Vite services. |
+| `.github/workflows/ci-cd.yml` | Backend checks/tests and frontend build on pushes and pull requests. |
+| `maims-project/backend/render.yaml` | Render backend, database, and scheduled cleanup service configuration. |
+| `frontend/vercel.json` | Frontend hosting/routing configuration. |
 
-## Quick Start
+## Run locally
 
-### Backend Setup
-
-```bash
-cd maims-project/backend
-
-# Create virtual environment
-python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# PostgreSQL must be running (see "Database" below), then create the schema
-python3 manage.py migrate
-
-# Create superuser (admin)
-python3 manage.py createsuperuser
-
-# Start development server
-python3 manage.py runserver
-```
-
-Backend runs on: `http://localhost:8000`
-
-#### Database (PostgreSQL)
-
-The backend requires PostgreSQL (there is no SQLite fallback). Start one with
-Docker and point the app at it:
+The simplest full-stack setup uses Docker Compose from the repository root:
 
 ```bash
-docker-compose up -d db    # PostgreSQL 15 → localhost:5432
+docker compose up --build
 ```
 
-No Docker or sudo? `./scripts/pg.sh` runs a self-contained PostgreSQL 18
-unpacked into `~/.local/pgsql` (see DEPLOYMENT.md — "Without Docker or root
-access"):
+The storefront is available at `http://localhost:5173`, the Django API at
+`http://localhost:8000`, and PostgreSQL on port `5432`. The Vite proxy connects
+the frontend to the local API. Stop the Compose services with `Ctrl+C`; use
+`docker compose down` when you want to stop and remove the containers. This
+does not remove the named PostgreSQL data volume.
 
-```bash
-./scripts/pg.sh init      # first time: initdb + create role/database
-./scripts/pg.sh start     # afterwards: start the server
-```
+For manual development, start PostgreSQL first (for example,
+`docker compose up -d db`), then run Django from `maims-project/backend` and
+Vite from `frontend`. Install the dependencies listed in `requirements.txt`
+and `package-lock.json`; apply backend schema changes with `python manage.py
+migrate`. Set `DEBUG=True` for a local Django run. Keep real credentials in
+local environment files, not in source control.
 
-It is registered in your crontab (`@reboot` + a 5-minute `ensure` heartbeat), so
-it starts automatically on boot and restarts itself if it ever stops.
+## Change and verification workflow
 
-```env
-DATABASE_URL=postgresql://maims_user:maims_password@127.0.0.1:5432/maims_db
-```
+- **Storefront behavior or UI:** start in the relevant Vue view/component and
+  run `cd frontend && npm run build`.
+- **API or data behavior:** inspect `products/urls.py`, then the corresponding
+  view, serializer, and model. Add a migration for model changes and run the
+  focused Django test, then `python manage.py check` and
+  `python manage.py makemigrations --check --dry-run`.
+- **Admin content or operations:** update the relevant model/Admin code and
+  test the affected Admin or API behavior.
+- **Before sharing changes:** run backend tests with
+  `cd maims-project/backend && python manage.py test`, and build the frontend.
+  The GitHub Actions workflow runs backend checks/tests and the frontend build;
+  it does not itself deploy the application.
 
-Existing SQLite data can be copied over with
-`./scripts/migrate_sqlite_to_postgres.sh`.
+## Deployment and configuration
 
-### Frontend Setup
+See [DEPLOYMENT.md](DEPLOYMENT.md) for deployment guidance. The checked-in
+platform configuration is in `maims-project/backend/render.yaml`,
+`maims-project/backend/railway.json`, and `frontend/vercel.json`. Confirm the
+service's configured root directory, build/start commands, environment
+variables, and database before deploying; platform dashboard settings can
+override repository configuration.
 
-```bash
-cd frontend
+Environment variable examples are in `frontend/.env.example` and
+`maims-project/backend/.env.example`. Production secrets belong in the hosting
+provider's secret/environment settings, never in committed files.
 
-# Install dependencies
-npm install
+## Cleanup safety
 
-# Start development server
-npm run dev
-```
+Do not treat these as disposable junk:
 
-Frontend runs on: `http://localhost:5173`
-
-## API Endpoints
-
-### Products
-- `GET /api/v1/latest-products/` - Get newest products
-- `GET /api/v1/products/<slug>/` - Get product details
-- `GET /api/v1/categories/` - Get all categories
-- `GET /api/v1/products/category/<category_slug>/` - Get products by category
-
-### Orders & Checkout
-- `POST /api/v1/checkout/` - Create checkout order
-- `POST /api/v1/checkout/confirm/` - Confirm payment with Stripe
-- `GET /api/v1/orders/` - Get user orders
-- `GET /api/v1/stripe-key/` - Get Stripe publishable key
-
-### Authentication
-- `POST /api/v1/register/` - Register new user
-- `POST /api/v1/login/` - Login and get auth token
-- `GET /api/v1/profile/` - Get user profile (requires auth)
-
-## Payment Integration
-
-This project uses **Stripe** for payments. To enable:
-
-1. Get API keys from [Stripe Dashboard](https://dashboard.stripe.com)
-2. Add to Django `settings.py`:
-   ```python
-   STRIPE_SECRET_KEY = 'your_secret_key'
-   STRIPE_PUBLISHABLE_KEY = 'your_publishable_key'
-   ```
-3. The frontend automatically loads the Stripe key from the backend
-
-## Environment Variables
-
-### Backend (.env in maims-project/backend/)
-```
-DEBUG=True
-SECRET_KEY=your_secret_key
-DATABASE_URL=postgresql://maims_user:maims_password@127.0.0.1:5432/maims_db
-STRIPE_SECRET_KEY=your_stripe_secret
-STRIPE_PUBLISHABLE_KEY=your_stripe_publishable
-ALLOWED_HOSTS=localhost,127.0.0.1
-```
-
-### Frontend (.env in frontend/)
-```
-VITE_API_URL=http://localhost:8000
-```
-
-## Deployment
-
-### Frontend Deployment
-- Deploy to **Vercel**, **Netlify**, or **GitHub Pages**
-- Build: `npm run build`
-- Output: `dist/` folder
-
-### Backend Deployment
-- Deploy to **Heroku**, **Railway**, **Render**, or **DigitalOcean**
-- Requirements: Python 3.11+, PostgreSQL (required)
-- See deployment guides in documentation
-
-## Technologies Used
-
-**Frontend:**
-- Vue 3 with Composition API
-- Vite (fast build tool)
-- Pinia (state management)
-- Axios (HTTP client)
-- TailwindCSS (styling)
-- Stripe JS SDK
-
-**Backend:**
-- Django 4.x
-- Django REST Framework
-- Token Authentication
-- Stripe Python SDK
-- PostgreSQL
-
-## License
-
-MIT License - Feel free to use for your projects!
-
-## Support
-
-For issues or questions, check the documentation or create an issue on GitHub.
+- `maims-project/backend/products/migrations/` contains required schema history.
+- `maims-project/backend/db.sqlite3` is an ignored local database and may hold
+  data.
+- `.venv/`, `frontend/node_modules/`, and `frontend/dist/` are local Python
+  dependencies, frontend dependencies, and generated build output. They are
+  ignored by Git; removing them affects local setup or requires regeneration.
+- Deployment files, scripts, and assets should only be removed after checking
+  their references and whether a hosting or maintenance workflow uses them.

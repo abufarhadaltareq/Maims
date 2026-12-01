@@ -45,7 +45,16 @@
         :aria-label="`${isOpen ? 'Hide' : 'Show'} ${category.name} subcategories`"
         @click.stop="toggleChildren"
       >
-        {{ isOpen ? '−' : '+' }}
+        <svg
+          class="h-4 w-4 transition-transform duration-200"
+          :class="isOpen ? 'rotate-45' : ''"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" />
+        </svg>
       </button>
     </div>
     <div

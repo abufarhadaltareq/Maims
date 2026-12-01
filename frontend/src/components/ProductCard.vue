@@ -1,5 +1,5 @@
 <template>
-  <div class="product-card group relative flex flex-col bg-white rounded-2xl overflow-hidden border border-gray-100 hover:border-gray-200 hover:shadow-[0_16px_40px_-16px_rgba(15,23,42,0.25)] hover:-translate-y-1 transition-all duration-300">
+  <div class="product-card group relative flex flex-col">
     <!-- Image with badges + hover actions -->
     <router-link
       :to="`/products/${product.slug}`"
@@ -7,7 +7,7 @@
     >
       <img
         :src="product.get_thumbnail || product.get_image || 'https://placehold.co/400x533'"
-        class="w-full h-full object-cover group-hover:scale-[1.06] transition duration-500 ease-out"
+        class="w-full h-full object-cover"
         :alt="product.name"
         loading="lazy"
       />
