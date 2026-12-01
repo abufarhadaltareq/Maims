@@ -68,16 +68,16 @@
           <p v-if="currentHeroSlide.badge_text" class="mb-4 inline-flex rounded-full border border-white/40 bg-black/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 sm:text-xs">
             {{ currentHeroSlide.badge_text }}
           </p>
-          <h1 class="max-w-3xl font-brand text-3xl font-medium leading-[1.03] tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl">
+          <h1 class="max-w-3xl font-brand text-2xl font-medium leading-[1.08] tracking-[-0.03em] text-white sm:text-3xl lg:text-4xl">
             {{ currentHeroSlide.title || config.heroBannerTitle }}
           </h1>
-          <p v-if="currentHeroSlide.subtitle || config.heroBannerSubtitle" class="mt-4 max-w-xl text-sm leading-relaxed text-white/85 sm:mt-5 sm:text-base lg:text-lg">
+          <p v-if="currentHeroSlide.subtitle || config.heroBannerSubtitle" class="mt-3 max-w-xl text-xs leading-relaxed text-white/80 sm:mt-4 sm:text-sm lg:text-base">
             {{ currentHeroSlide.subtitle || config.heroBannerSubtitle }}
           </p>
           <a
             v-if="currentHeroSlide.button_text"
             :href="currentHeroSlide.button_link || '#latest-products'"
-            class="group mt-6 inline-flex min-h-12 items-center gap-5 rounded-full bg-white px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-black transition-colors hover:bg-[var(--hero-accent)] sm:px-7"
+            class="group mt-5 inline-flex min-h-10 items-center gap-4 rounded-full bg-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.1em] text-black transition-colors hover:bg-[var(--hero-accent)] sm:text-xs"
           >
             {{ currentHeroSlide.button_text }}
             <span class="text-lg leading-none" aria-hidden="true">→</span>
@@ -595,7 +595,7 @@ onBeforeUnmount(() => {
 }
 
 .hero-gallery-has-panel {
-  grid-template-columns: minmax(0, 1.35fr) minmax(17rem, 0.65fr);
+  grid-template-columns: minmax(0, 1.8fr) minmax(15rem, 0.5fr);
   background: #111827;
 }
 
@@ -640,8 +640,8 @@ onBeforeUnmount(() => {
   min-height: inherit;
   flex-direction: column;
   justify-content: center;
-  gap: 2rem;
-  padding: clamp(1.25rem, 3.5vw, 3.5rem);
+  gap: 1.5rem;
+  padding: clamp(1rem, 2.25vw, 2.25rem);
   background: #111827;
 }
 
@@ -949,13 +949,13 @@ onBeforeUnmount(() => {
   }
 
   .hero-gallery-stage {
-    min-height: max(24rem, 56svh);
+    min-height: max(27rem, 68svh);
   }
 
   .hero-gallery-panel {
     min-height: 0;
-    gap: 1.25rem;
-    padding: 1.25rem 1rem 1.5rem;
+    gap: 1rem;
+    padding: 1rem 1rem 1.15rem;
   }
 
   .hero-gallery-footer {
